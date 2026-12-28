@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="format-detection" content="telephone=no">
+    <title>PharmLearn - ระบบเรียนรู้กรณีศึกษา Dispensing Error</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+            overflow-x: clip;
+        }
+        body {
+            font-family: 'Prompt', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f0f4f8;
+            color: #1e293b;
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: clip;
+        }
+        /* Mobile-first touch & iOS Safari zoom guards */
+        button, a, select, [role="button"] {
+            touch-action: manipulation;
+        }
+        .nav-btn {
+            min-height: 44px;
+            flex: 0 0 auto;
+        }
+        .mobile-tab-strip {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .mobile-tab-strip::-webkit-scrollbar {
+            display: none;
+        }
+        .safe-navbar {
+            padding-top: env(safe-area-inset-top, 0px);
+        }
+        .safe-toast-container {
+            bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+            right: calc(1rem + env(safe-area-inset-right, 0px));
+            left: calc(1rem + env(safe-area-inset-left, 0px));
+            align-items: flex-end;
+        }
+        .safe-modal-backdrop {
+            padding: max(0.75rem, env(safe-area-inset-top, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
+        }
+        .safe-modal-card {
+            max-height: calc(100dvh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        }
+        @media (max-width: 767px) {
+            input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+            select,
+            textarea {
+                font-size: 16px !important;
+                min-height: 44px;
+            }
+            button {
+                min-height: 44px;
+            }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .severity-badge-A, .severity-badge-B { background-color: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .severity-badge-C, .severity-badge-D { background-color: #fef9c3; color: #854d0e; border: 1px solid #fef08a; }
+        .severity-badge-E, .severity-badge-F { background-color: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+        .severity-badge-G, .severity-badge-H, .severity-badge-I { background-color: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-teal-800 text-white shadow-lg sticky top-0 z-40 safe-navbar">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center py-2.5 sm:h-16 gap-2.5 sm:gap-0">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <div class="bg-white text-teal-800 p-2 rounded-lg shadow-sm shrink-0">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 20.5L20.5 10.5a4.95 4.95 0 00-7-7l-10 10a4.95 4.95 0 007 7z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 8.5l7 7" />
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-bold text-base sm:text-lg leading-tight tracking-wide truncate">PharmLearn RM</h1>
+                        <p class="text-[11px] sm:text-xs text-teal-200 truncate">ระบบทบทวนกรณีศึกษา Dispensing Error</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <div class="flex flex-nowrap sm:flex-wrap justify-start sm:justify-center gap-1.5 sm:gap-2 bg-teal-900/50 p-1 rounded-xl overflow-x-auto mobile-tab-strip">
+                    <button onclick="switchTab('lessons')" id="tab-lessons" class="nav-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-teal-900 shadow-sm flex items-center gap-2 whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                        <span>1. บทเรียนกรณีศึกษา</span>
+                    </button>
+                    <button onclick="switchTab('summary')" id="tab-summary" class="nav-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-teal-100 hover:bg-teal-700/50 flex items-center gap-2 whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
+                        <span>2. สรุปผู้ลงทะเบียนเรียน</span>
+                    </button>
+                    <button onclick="switchTab('admin')" id="tab-admin" class="nav-btn px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-teal-100 hover:bg-teal-700/50 flex items-center gap-2 whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        <span>3. ผู้ดูแลระบบ</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Custom Notification Toast / Message Box -->
+    <div id="toast-container" class="fixed z-50 flex flex-col gap-2 pointer-events-none safe-toast-container"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================== -->
+        <!-- SECTION 1: บทเรียน (LESSONS & SEARCH)       -->
+        <!-- ========================================== -->
+        <section id="view-lessons" class="space-y-6">
+            <!-- Header & Search Bar -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">คลังบทเรียนกรณีศึกษาความคลาดเคลื่อนทางยา</h2>
+                        <p class="text-slate-500 text-sm mt-1">เลือกศึกษาเคสเพื่อเรียนรู้สาเหตุ แนวทางป้องกัน และลงทะเบียนยืนยันการอ่าน</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-teal-50 text-teal-800 px-4 py-2 rounded-xl text-sm font-medium border border-teal-100">
+                            จำนวนเคสทั้งหมด: <span id="total-cases-count" class="font-bold text-lg">0</span> เคส
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search & Filter Controls -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-4 relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-slate-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                        <input type="text" id="search-input" onkeyup="filterLessons()" placeholder="ค้นหา OPD/IPD, ชนิดของ Error, ชนิดยา/เวชภัณฑ์..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition-all text-sm">
+                    </div>
+                    <div class="md:col-span-3">
+                        <select id="filter-learner-group" onchange="filterLessons()" class="w-full py-2.5 px-3 bg-teal-50/70 border border-teal-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm font-medium text-teal-950">
+                            <option value="OPD_ONLY">กลุ่มดูเคส OPD</option>
+                            <option value="IPD_ONLY">กลุ่มดูเคส IPD</option>
+                            <option value="BOTH">กลุ่มดูเคสทั้งหมด(OPD&amp;IPD)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <select id="filter-severity" onchange="filterLessons()" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm">
+                            <option value="ALL">ทุกระดับความรุนแรง (NCC-MERP Index)</option>
+                            <option value="A">A (เกิดขึ้นที่นี่)</option>
+                            <option value="B">B (เกิดที่ไกล)</option>
+                            <option value="C">C (เกิดกับใคร)</option>
+                            <option value="D">D (ให้ระวัง)</option>
+                            <option value="E">E (ต้องรักษา)</option>
+                            <option value="F">F (เยียวยานาน)</option>
+                            <option value="G">G (ต้องพิการ)</option>
+                            <option value="H">H (ต้องการปั๊ม)</option>
+                            <option value="I">I (จำใจลา)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <select id="sort-order" onchange="filterLessons()" class="w-full py-2.5 px-3 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm">
+                            <option value="newest">เรียงตาม: ล่าสุด</option>
+                            <option value="oldest">เรียงตาม: เก่าสุด</option>
+                            <option value="severity">เรียงตาม: ความรุนแรง</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Case Cards Grid -->
+            <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards will be injected here by JS -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 2: สรุปผู้ลงทะเบียนเรียน (SUMMARY)   -->
+        <!-- ========================================== -->
+        <section id="view-summary" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">รายงานสรุปการเข้าเรียนของบุคลากร</h2>
+                        <p class="text-slate-500 text-sm mt-1">ติดตามสถานะการทบทวนกรณีศึกษาของเภสัชกรและผู้ช่วยเภสัชกร</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <select id="summary-role-filter" onchange="renderSummaryView()" class="py-2 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:ring-2 focus:ring-teal-500 outline-none">
+                            <option value="ALL">ทุกตำแหน่ง</option>
+                            <option value="เภสัชกร">เภสัชกร</option>
+                            <option value="ผู้ช่วยเภสัชกร">ผู้ช่วยเภสัชกร</option>
+                        </select>
+                        <select id="summary-group-filter" onchange="renderSummaryView()" class="py-2 px-3 bg-teal-50 border border-teal-300 rounded-xl text-sm font-medium text-teal-950 focus:ring-2 focus:ring-teal-500 outline-none">
+                            <option value="ALL">ทุกกลุ่มผู้เข้าเรียน</option>
+                            <option value="OPD_ONLY">กลุ่มดูเคส OPD</option>
+                            <option value="IPD_ONLY">กลุ่มดูเคส IPD</option>
+                            <option value="BOTH">กลุ่มดูเคสทั้งหมด(OPD&amp;IPD)</option>
+                        </select>
+                        <select id="summary-case-filter" onchange="renderSummaryTable()" class="py-2 px-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-teal-500 outline-none">
+                            <option value="ALL">แสดงภาพรวมทุกเคส</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Summary Stats Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <p class="text-xs text-slate-500 font-medium">บุคลากรทั้งหมดในฝ่ายฯ</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1"><span id="stat-total-staff">0</span> คน</p>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+                        <p class="text-xs text-emerald-700 font-medium">อัตราการเข้าเรียนเฉลี่ย</p>
+                        <p class="text-2xl font-bold text-emerald-700 mt-1"><span id="stat-avg-completion">0</span>%</p>
+                    </div>
+                    <div class="bg-amber-50 p-4 rounded-xl border border-amber-200">
+                        <p class="text-xs text-amber-700 font-medium">จำนวนการลงทะเบียนอ่านรวม</p>
+                        <p class="text-2xl font-bold text-amber-700 mt-1"><span id="stat-total-reads">0</span> ครั้ง</p>
+                    </div>
+                </div>
+
+                <!-- Matrix / Tracking Table -->
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-100">
+                            <tr id="summary-table-header">
+                                <!-- Dynamic Headers -->
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table-body" class="bg-white divide-y divide-slate-200">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Activity Logs -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-slate-800 mb-4">ประวัติการลงทะเบียนเรียนล่าสุด</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-sm">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-600">วัน-เวลา</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-600">รหัสพนักงาน</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-600">ชื่อ-นามสกุล</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-600">กรณีศึกษาที่อ่าน</th>
+                                <th class="px-4 py-3 text-left font-semibold text-slate-600">ข้อเสนอแนะ/สิ่งที่ได้เรียนรู้</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activity-log-body" class="divide-y divide-slate-200">
+                            <!-- Logs injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 3: ผู้ดูแลระบบ (ADMIN MANAGEMENT)   -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+            
+            <!-- Admin Top Bar -->
+            <div class="bg-slate-800 text-white p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="bg-emerald-500 h-3 w-3 rounded-full"></span>
+                    <span class="font-medium text-sm">ส่วนผู้ดูแลระบบ (รองหัวหน้าเภสัชกร) — จัดการและเพิ่มกรณีศึกษา</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="admin-lock-btn" onclick="lockAdminSession()" class="hidden px-3.5 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-medium transition-colors">
+                        ล็อกหน้าผู้ดูแล
+                    </button>
+                    <button onclick="switchTab('lessons')" class="px-3.5 py-1.5 bg-teal-600 hover:bg-teal-500 rounded-lg text-xs font-medium transition-colors">
+                        ดูหน้าบทเรียนกรณีศึกษา
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Passcode Gate -->
+            <div id="admin-auth-gate" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 max-w-md mx-auto space-y-5">
+                <div class="text-center space-y-2">
+                    <div class="mx-auto w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">ยืนยันรหัสผ่านผู้ดูแลระบบ</h3>
+                    <p class="text-xs text-slate-500">กรุณากรอกรหัสผ่านก่อนเข้าใช้งานส่วนจัดการกรณีศึกษาและรายชื่อบุคลากร (รหัสเริ่มต้น: <span class="font-mono font-semibold text-slate-700">1234</span>)</p>
+                </div>
+
+                <form onsubmit="verifyAdminPasscode(event)" class="space-y-3">
+                    <div>
+                        <label for="admin-passcode-input" class="block text-xs font-semibold text-slate-700 mb-1">รหัสผ่านผู้ดูแลระบบ</label>
+                        <input type="password" id="admin-passcode-input" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-teal-500">
+                    </div>
+                    <p id="admin-auth-error" class="hidden text-xs font-medium text-rose-600">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
+                    <button type="submit" class="w-full py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors">
+                        เข้าสู่ระบบผู้ดูแล
+                    </button>
+                </form>
+            </div>
+
+            <!-- Admin Protected Content -->
+            <div id="admin-protected-content" class="hidden space-y-6">
+                <!-- Admin Security Settings Card -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                    <div class="space-y-1">
+                        <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                            </svg>
+                            <span>ตั้งค่า / เปลี่ยนรหัสผ่านผู้ดูแลระบบ</span>
+                        </h4>
+                        <p class="text-xs text-slate-500">ผู้ดูแลสามารถกำหนดรหัสผ่านใหม่เองได้ (อย่างน้อย 4 ตัวอักษร) และบันทึกลงในเบราว์เซอร์ทันที</p>
+                    </div>
+
+                    <form onsubmit="changeAdminPasscode(event)" class="flex flex-col sm:flex-row flex-wrap gap-2.5 items-stretch sm:items-end">
+                        <div>
+                            <label for="new-admin-passcode" class="block text-xs font-medium text-slate-600 mb-1">รหัสผ่านใหม่</label>
+                            <input type="password" id="new-admin-passcode" minlength="4" required placeholder="อย่างน้อย 4 ตัวอักษร" class="w-full sm:w-44 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label for="confirm-admin-passcode" class="block text-xs font-medium text-slate-600 mb-1">ยืนยันรหัสผ่านใหม่</label>
+                            <input type="password" id="confirm-admin-passcode" minlength="4" required placeholder="กรอกซ้ำอีกครั้ง" class="w-full sm:w-44 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <button type="submit" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-semibold whitespace-nowrap transition-colors">
+                            บันทึกรหัสผ่านใหม่
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Admin Sub-navigation -->
+                <div class="flex flex-wrap border-b border-slate-200 gap-2 sm:gap-4">
+                    <button onclick="switchAdminSubTab('add-case')" id="subtab-add-case" class="py-2.5 px-4 border-b-2 border-teal-600 text-teal-700 font-semibold text-sm flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                        <span>ฟอร์มลงข้อมูลกรณีศึกษาใหม่</span>
+                    </button>
+                    <button onclick="switchAdminSubTab('manage-cases')" id="subtab-manage-cases" class="py-2.5 px-4 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-medium text-sm">
+                        รายการเคสที่เผยแพร่แล้ว (<span id="admin-case-count">0</span>)
+                    </button>
+                    <button onclick="switchAdminSubTab('manage-staff')" id="subtab-manage-staff" class="py-2.5 px-4 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-medium text-sm">
+                        จัดการรายชื่อบุคลากร (<span id="admin-staff-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- Success Banner after saving a case -->
+                <div id="case-published-banner" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-emerald-600 text-white p-2 rounded-full shrink-0">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-emerald-900 text-sm">เผยแพร่กรณีศึกษาเข้าสู่บทเรียนเรียบร้อยแล้ว!</h4>
+                            <p class="text-xs text-emerald-700">ข้อมูลถูกบันทึกและแสดงในหน้า "1. บทเรียนกรณีศึกษา" เพื่อให้บุคลากรเข้ามาอ่านและลงทะเบียนแล้ว</p>
+                        </div>
+                    </div>
+                    <button onclick="switchTab('lessons')" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl whitespace-nowrap shadow-sm transition-colors">
+                        ไปดูในหน้าบทเรียนกรณีศึกษา →
+                    </button>
+                </div>
+
+                <!-- Sub-tab 1: Add / Edit Case Form -->
+                <div id="admin-view-add-case" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 id="form-case-title" class="text-xl font-bold text-slate-800">ฟอร์มลงข้อมูลกรณีศึกษา (Case Study)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">กรอกรายละเอียดด้านล่างเพื่อเผยแพร่ขึ้นหน้า "1. บทเรียนกรณีศึกษา"</p>
+                        </div>
+                        <span class="bg-teal-50 text-teal-700 border border-teal-200 text-xs font-medium px-3 py-1 rounded-full">
+                            แสดงผลในหน้าบทเรียนทันทีหลังบันทึก
+                        </span>
+                    </div>
+                    
+                    <form id="case-form" novalidate onsubmit="saveCase(event)" class="space-y-6">
+                        <input type="hidden" id="edit-case-id">
+                        
+                        <!-- Step 1: ข้อมูลทั่วไปของเคส -->
+                        <div class="space-y-4">
+                            <h4 class="text-sm font-bold text-teal-800 flex items-center gap-2">
+                                <span class="bg-teal-700 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                                ข้อมูลพื้นฐาน ประเภทเคส (OPD/IPD) ชนิดของ Error ชนิดของยา-วัสดุเวชภัณฑ์ และระดับความรุนแรง
+                            </h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">รหัสเคส (Case ID) *</label>
+                                    <input type="text" id="case-code" placeholder="เช่น DE-2026-003" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm font-mono bg-slate-50">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">วันที่เกิดเหตุการณ์ *</label>
+                                    <input type="date" id="case-date" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm">
+                                </div>
+                            </div>
+
+                            <!-- ประเภทเคส (เคส OPD หรือ เคส IPD) -->
+                            <div id="section-patient-type" class="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                                <label class="block text-sm font-semibold text-slate-800 mb-3">ประเภทเคส (OPD / IPD) <span class="text-rose-600">*</span></label>
+                                <div class="flex flex-wrap gap-6 text-sm text-slate-700">
+                                    <label class="flex items-center gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="patient-type" value="เคส OPD" class="h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span class="font-medium">เคส OPD (ผู้ป่วยนอก)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="patient-type" value="เคส IPD" class="h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span class="font-medium">เคส IPD (ผู้ป่วยใน)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- ชนิดของ ERROR -->
+                            <div id="section-error-type" class="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                                    <label class="block text-sm font-semibold text-slate-800">ชนิดของERROR <span class="text-rose-600">*</span></label>
+                                    <span class="text-xs text-slate-500">(เลือกได้ 1 ข้อ และสามารถเพิ่ม/ลบรายการตัวเลือกได้)</span>
+                                </div>
+                                <div class="space-y-2.5 text-sm text-slate-700">
+                                    <div id="error-type-options-list" class="space-y-2">
+                                        <!-- Rendered dynamically by JS -->
+                                    </div>
+                                </div>
+
+                                <!-- Add New Error Type Option Bar -->
+                                <div class="flex flex-col sm:flex-row gap-2 pt-3 mt-3 border-t border-slate-200/80">
+                                    <input type="text" id="new-error-type-input" placeholder="พิมพ์เพิ่มตัวเลือกชนิดของ ERROR ใหม่ (เช่น จ่ายยาซ้ำซ้อน, ฉลากยาไม่ตรง)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addErrorTypeOption();}" class="flex-grow px-3.5 py-2 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm">
+                                    <button type="button" onclick="addErrorTypeOption()" class="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-xl whitespace-nowrap shadow-sm transition-colors flex items-center justify-center gap-1">
+                                        <span>+ เพิ่มตัวเลือก Error</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- ชนิดของยา-วัสดุเวชภัณฑ์ -->
+                            <div id="section-drug-category" class="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                                <label class="block text-sm font-semibold text-slate-800 mb-3">ชนิดของยา-วัสดุเวชภัณฑ์ <span class="text-rose-600">*</span></label>
+                                <div class="space-y-2.5 text-sm text-slate-700">
+                                    <label class="flex items-center gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="drug-category" value="ยาทั่วไป" class="h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>ยาทั่วไป</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="drug-category" value="HAD" class="h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>HAD</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="drug-category" value="ยาเคมีบำบัด" class="h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>ยาเคมีบำบัด</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="drug-category" value="วัสดุ-เวชภัณฑ์ทางการแพทย์" class="h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>วัสดุ-เวชภัณฑ์ทางการแพทย์</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- ความรุนแรง NCC-MERP Index -->
+                            <div id="section-severity" class="bg-slate-50/70 p-4 rounded-xl border border-slate-200">
+                                <label class="block text-sm font-semibold text-slate-800 mb-3">ความรุนแรง NCC-MERP Index <span class="text-rose-600">*</span></label>
+                                <div class="space-y-3 text-sm text-slate-700">
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="A" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>A (เกิดขึ้นที่นี่) เกิดขึ้นแล้วจากตัวเองค้นพบ และปรับแก้ไขได้ไม่ได้ส่งผลกระทบถึงผู้อื่นหรือผู้ป่วย</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="B" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>B (เกิดที่ไกล) เกิดเหตุการณ์/ความผิดพลาดขึ้นแล้วโดยส่งต่อเหตุการณ์ /ความผิดพลาดนั้นไปที่ผู้อื่น แต่สามารถตรวจพบ และแก้ไขได้ โดยยังไม่มีผลกระทบใดๆ ต่อผู้ป่วย หรือผู้อื่น</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="C" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>C (เกิดกับใคร) เกิดเหตุการณ์/ ความผิดพลาดขึ้นและมีผลกระทบถึงผู้ป่วย หรือบุคลากร แต่ไม่เกิดอันตราย หรือ เสียหาย</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="D" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>D (ให้ระวัง) เกิดความผิดพลาดขึ้น มีผลกระทบถึงผู้ป่วยหรือบุคลากร ต้องให้การดูแลเฝ้าระวังเป็นพิเศษว่าจะไม่เป็นอันตราย</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="E" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>E (ต้องรักษา) เกิดความผิดพลาดขึ้น มีผลกระทบถึงผู้ป่วยหรือบุคลากร เกิดอันตรายชั่วคราวที่ต้องแก้ไข/รักษาเพิ่มมากขึ้น</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="F" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>F (เยียวยานาน) เกิดความผิดพลาดขึ้น มีผลกระทบที่ต้องใช้เวลาแก้ไขนานกว่าปกติ หรือเกินกำหนด ผู้ป่วยหรือบุคลากร ต้องรักษา/นอนโรงพยาบาลนานขึ้น</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="G" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>G (ต้องพิการ) เกิดความผิดพลาดถึงผู้ป่วยหรือ บุคลากร ที่ทำให้เกิดความพิการถาวร หรือมีผลกระทบทำให้ชื่อเสียง /ความเชื่อถือ และ/หรือมีการร้องเรียน</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="H" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>H (ต้องการปั๊ม) เกิดความผิดพลาด ถึงผู้ป่วยหรือบุคลากร มีผลทำให้ต้องทำการช่วยชีวิต หรือกรณีทำให้เสียชื่อเสียงและ/หรือมีการเรียกร้องค่าเสียหายจากโรงพยาบาล</span>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 cursor-pointer hover:text-slate-900">
+                                        <input type="radio" name="severity-index" value="I" class="mt-1 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300">
+                                        <span>I (จำใจลา) เกิดความผิดพลาด ถึงผู้ป่วย หรือบุคลากร ที่เป็นสาเหตุทำให้เสียชีวิต เสียชื่อเสียง โดยมีกรฟ้องร้องทางศาล /สื่อ</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: รูปภาพใบสั่งยา / หลักฐานประกอบ -->
+                        <div class="space-y-3">
+                            <h4 class="text-sm font-bold text-teal-800 flex items-center gap-2">
+                                <span class="bg-teal-700 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                                รูปภาพใบสั่งยา / ฉลากยา / รูปเม็ดยา (อัปโหลดได้มากกว่า 1 รูป)
+                            </h4>
+                            <div class="bg-slate-50 p-4 rounded-xl border-2 border-dashed border-slate-300 hover:border-teal-400 transition-colors space-y-4">
+                                <p class="text-xs text-rose-600 font-medium">* คำเตือน PDPA: กรุณาปิดบังหรือเบลอ ชื่อ-นามสกุล, เลข HN และข้อมูลระบุตัวตนของผู้ป่วยก่อนอัปโหลดทุกครั้ง</p>
+                                
+                                <input type="file" id="case-images-input" multiple accept="image/*" onchange="handleImageUpload(event)" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-teal-700 file:text-white hover:file:bg-teal-800 cursor-pointer">
+                                
+                                <!-- Image Previews -->
+                                <div id="image-preview-container" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    <!-- Previews injected here -->
+                                </div>
+
+                                <!-- PDPA Redaction / Blur Canvas Editor -->
+                                <div id="pdpa-editor-panel" class="hidden bg-white p-4 rounded-xl border border-slate-200 space-y-3">
+                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                                        <div>
+                                            <h5 class="text-sm font-bold text-slate-800">เครื่องมือปิดบัง / เบลอข้อมูล PDPA บนรูปภาพ</h5>
+                                            <p class="text-xs text-slate-500">ลากเมาส์หรือนิ้วทับบริเวณ ชื่อ-นามสกุล, เลข HN หรือข้อมูลระบุตัวตนของผู้ป่วย</p>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <button type="button" id="pdpa-mode-redact" onclick="setPdpaToolMode('redact')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">แถบดำปิดบัง</button>
+                                            <button type="button" id="pdpa-mode-blur" onclick="setPdpaToolMode('blur')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">เบลอพื้นที่</button>
+                                            <button type="button" onclick="undoPdpaStroke()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">ย้อนกลับ</button>
+                                            <button type="button" onclick="closePdpaEditor()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">เสร็จสิ้น</button>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3 text-xs text-slate-600">
+                                        <label for="pdpa-brush-size" class="font-medium">ความหนา:</label>
+                                        <input type="range" id="pdpa-brush-size" min="12" max="64" value="28" class="w-36 accent-teal-700">
+                                        <span id="pdpa-brush-size-label" class="font-mono text-slate-700">28px</span>
+                                    </div>
+                                    <div class="bg-slate-900/95 p-3 rounded-xl flex justify-center overflow-auto max-h-[420px]">
+                                        <canvas id="pdpa-editor-canvas" class="max-w-full rounded-lg cursor-crosshair touch-none bg-white"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- PDPA Verification Checkbox -->
+                                <div id="section-pdpa-confirm" class="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5">
+                                    <label class="flex items-start gap-2.5 cursor-pointer text-xs sm:text-sm text-slate-800">
+                                        <input type="checkbox" id="pdpa-confirm-checkbox" class="mt-0.5 h-4 w-4 rounded text-teal-700 focus:ring-teal-500 border-slate-300 shrink-0">
+                                        <span>
+                                            <strong class="text-amber-950">ยืนยันการตรวจสอบ PDPA:</strong> ข้าพเจ้าตรวจสอบและปิดบัง/เบลอ ชื่อ-นามสกุล, เลข HN, เลขบัตรประชาชน และข้อมูลระบุตัวตนของผู้ป่วยในทุกรูปภาพเรียบร้อยแล้ว
+                                        </span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: รายละเอียดเหตุการณ์ สาเหตุ และแนวทางแก้ไข -->
+                        <div class="space-y-4">
+                            <h4 class="text-sm font-bold text-teal-800 flex items-center gap-2">
+                                <span class="bg-teal-700 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">3</span>
+                                รายละเอียดเหตุการณ์ การวิเคราะห์สาเหตุ และแนวทางแก้ไขในอนาคต
+                            </h4>
+
+                            <div id="section-details">
+                                <label class="block text-sm font-medium text-slate-700 mb-1">รายละเอียดเหตุการณ์ที่เกิดขึ้น *</label>
+                                <textarea id="case-details" rows="3" placeholder="อธิบายลำดับเหตุการณ์ ชื่อยาที่เกี่ยวข้อง จุดบริการ (OPD/IPD) ขั้นตอนที่เกิดความคลาดเคลื่อน และผู้ที่ตรวจพบ..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none text-sm"></textarea>
+                            </div>
+
+                            <!-- สาเหตุของความคลาดเคลื่อน (Root Cause Analysis) แบบตัวเลือกที่เพิ่ม/ลดได้ -->
+                            <div id="section-root-cause" class="bg-rose-50/50 p-4 rounded-xl border border-rose-200">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                                    <label class="block text-sm font-semibold text-rose-950">สาเหตุของความคลาดเคลื่อน (Root Cause Analysis) <span class="text-rose-600">*</span></label>
+                                    <span class="text-xs text-rose-700">(เลือกได้หลายข้อ และสามารถเพิ่ม/ลดรายการตัวเลือกได้)</span>
+                                </div>
+
+                                <div id="root-cause-options-list" class="space-y-2 text-sm text-slate-800 mb-3">
+                                    <!-- Rendered dynamically by JS -->
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row gap-2 pt-3 border-t border-rose-200/80">
+                                    <input type="text" id="new-root-cause-input" placeholder="พิมพ์เพิ่มตัวเลือกสาเหตุใหม่ (เช่น วางยาใกล้กัน, ลายมือแพทย์ไม่ชัดเจน)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addRootCauseOption();}" class="flex-grow px-3.5 py-2 bg-white border border-rose-300 rounded-xl focus:ring-2 focus:ring-rose-500 outline-none text-sm">
+                                    <button type="button" onclick="addRootCauseOption()" class="px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold rounded-xl whitespace-nowrap shadow-sm transition-colors flex items-center justify-center gap-1">
+                                        <span>+ เพิ่มตัวเลือกสาเหตุ</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- แนวทางแก้ไขในอนาคต -->
+                            <div id="section-future-solution" class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200">
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                                    <label class="block text-sm font-semibold text-emerald-950">แนวทางแก้ไขในอนาคต <span class="text-rose-600">*</span></label>
+                                    <span class="text-xs text-emerald-700">(เลือกได้มากกว่า 1 ข้อ และสามารถเพิ่ม/ลดรายการตัวเลือกได้)</span>
+                                </div>
+                                
+                                <div id="future-solution-options-list" class="space-y-2 text-sm text-slate-800 mb-3">
+                                    <!-- Rendered dynamically by JS -->
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row gap-2 pt-3 border-t border-emerald-200/80">
+                                    <input type="text" id="new-future-solution-input" placeholder="พิมพ์เพิ่มตัวเลือกแนวทางแก้ไขใหม่ (เช่น ติดสติกเกอร์ LASA สีแดง, แยกชั้นวางยา)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addFutureSolutionOption();}" class="flex-grow px-3.5 py-2 bg-white border border-emerald-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none text-sm">
+                                    <button type="button" onclick="addFutureSolutionOption()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl whitespace-nowrap shadow-sm transition-colors flex items-center justify-center gap-1">
+                                        <span>+ เพิ่มตัวเลือกแนวทางแก้ไข</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-slate-200">
+                            <button type="button" onclick="resetCaseForm()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition-colors">
+                                ล้างข้อมูลฟอร์ม
+                            </button>
+                            <button type="submit" class="px-6 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-semibold shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+                                <span>บันทึกและเผยแพร่ไปยังบทเรียนกรณีศึกษา</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sub-tab 2: Manage Existing Cases -->
+                <div id="admin-view-manage-cases" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">รายการกรณีศึกษาที่เผยแพร่แล้ว</h3>
+                        <button onclick="switchAdminSubTab('add-case'); resetCaseForm();" class="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-semibold">
+                            + เพิ่มเคสใหม่
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">รหัสเคส</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">ประเภท</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">วันที่</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">ชนิดของ ERROR</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">ชนิดยา/เวชภัณฑ์</th>
+                                    <th class="px-4 py-3 text-center font-semibold text-slate-600">ความรุนแรง</th>
+                                    <th class="px-4 py-3 text-center font-semibold text-slate-600">รูปภาพ</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-slate-600">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-cases-table" class="divide-y divide-slate-200">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sub-tab 3: Manage Staff List -->
+                <div id="admin-view-manage-staff" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-0.5">จัดการรายชื่อบุคลากรในฝ่ายเภสัชกรรม</h3>
+                            <p class="text-xs text-slate-500">รายชื่อเหล่านี้จะถูกนำไปใช้ตรวจสอบสถานะการเข้าเรียนในหน้า "สรุปผู้ลงทะเบียนเรียน"</p>
+                        </div>
+                        <span class="text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                            แสดงผล: <strong id="staff-filtered-count">0</strong> / <strong id="staff-total-count-badge">0</strong> คน
+                        </span>
+                    </div>
+
+                    <!-- Zone 1: Add / Edit Staff Form -->
+                    <div class="bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200 space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 id="staff-form-heading" class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <span class="bg-teal-700 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">+</span>
+                                <span>เพิ่มบุคลากรใหม่</span>
+                            </h4>
+                            <span id="staff-edit-indicator" class="hidden text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                                กำลังแก้ไขข้อมูล
+                            </span>
+                        </div>
+
+                        <form onsubmit="addStaff(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                            <input type="hidden" id="editing-staff-original-id">
+                            <div class="lg:col-span-2">
+                                <label for="new-staff-id" class="block text-xs font-semibold text-slate-700 mb-1">รหัสพนักงาน *</label>
+                                <input type="text" id="new-staff-id" required placeholder="เช่น PH006" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div class="lg:col-span-4">
+                                <label for="new-staff-name" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล *</label>
+                                <input type="text" id="new-staff-name" required placeholder="เช่น ภก.สมชาย ใจดี" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label for="new-staff-role" class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง</label>
+                                <select id="new-staff-role" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option value="เภสัชกร">เภสัชกร</option>
+                                    <option value="ผู้ช่วยเภสัชกร">ผู้ช่วยเภสัชกร</option>
+                                </select>
+                            </div>
+                            <div class="lg:col-span-2">
+                                <label for="new-staff-group" class="block text-xs font-semibold text-teal-900 mb-1">กลุ่มดูเคส</label>
+                                <select id="new-staff-group" class="w-full px-3 py-2 bg-teal-50/80 border border-teal-300 rounded-xl text-sm text-teal-950 font-medium outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option value="BOTH">กลุ่มดูเคสทั้งหมด(OPD&amp;IPD)</option>
+                                    <option value="OPD_ONLY">กลุ่มดูเคส OPD</option>
+                                    <option value="IPD_ONLY">กลุ่มดูเคส IPD</option>
+                                </select>
+                            </div>
+                            <div class="lg:col-span-2 flex gap-2">
+                                <button type="submit" id="staff-submit-btn" class="flex-grow px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-semibold whitespace-nowrap shadow-sm transition-colors">
+                                    + เพิ่มบุคลากร
+                                </button>
+                                <button type="button" id="staff-cancel-edit-btn" onclick="cancelEditStaff()" class="hidden px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl text-sm font-medium whitespace-nowrap transition-colors">
+                                    ยกเลิก
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Zone 2: Search & Filter Bar for Staff Table -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <svg class="h-4 w-4 text-teal-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                                <span>ค้นหาและคัดกรองรายชื่อบุคลากร</span>
+                            </h4>
+                            <button type="button" onclick="resetStaffFilters()" class="text-xs font-medium text-slate-600 hover:text-teal-800 underline underline-offset-2">
+                                ล้างตัวกรอง
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                            <div class="sm:col-span-5">
+                                <label for="staff-search-input" class="block text-xs font-medium text-slate-600 mb-1">คำค้นหา (รหัส / ชื่อ-นามสกุล)</label>
+                                <input type="text" id="staff-search-input" oninput="renderAdminTables()" placeholder="พิมพ์รหัสพนักงาน หรือ ชื่อ-นามสกุล..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm outline-none focus:bg-white focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label for="staff-role-filter" class="block text-xs font-medium text-slate-600 mb-1">คัดกรองตำแหน่ง</label>
+                                <select id="staff-role-filter" onchange="renderAdminTables()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 outline-none focus:bg-white focus:ring-2 focus:ring-teal-500">
+                                    <option value="ALL">ทุกตำแหน่ง</option>
+                                    <option value="เภสัชกร">เภสัชกร</option>
+                                    <option value="ผู้ช่วยเภสัชกร">ผู้ช่วยเภสัชกร</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label for="staff-group-filter" class="block text-xs font-medium text-slate-600 mb-1">คัดกรองกลุ่มดูเคส</label>
+                                <select id="staff-group-filter" onchange="renderAdminTables()" class="w-full px-3 py-2 bg-teal-50/70 border border-teal-300 rounded-xl text-sm font-medium text-teal-950 outline-none focus:bg-white focus:ring-2 focus:ring-teal-500">
+                                    <option value="ALL">ทุกกลุ่มดูเคส</option>
+                                    <option value="BOTH">กลุ่มดูเคสทั้งหมด(OPD&amp;IPD)</option>
+                                    <option value="OPD_ONLY">กลุ่มดูเคส OPD</option>
+                                    <option value="IPD_ONLY">กลุ่มดูเคส IPD</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zone 3: Staff Table with Scrollable Container -->
+                    <div class="overflow-x-auto overflow-y-auto max-h-[420px] border border-slate-200 rounded-xl">
+                        <table class="min-w-full divide-y divide-slate-200 text-sm">
+                            <thead class="bg-slate-50 sticky top-0 z-10 shadow-sm">
+                                <tr>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">รหัสพนักงาน</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">ชื่อ-นามสกุล</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">ตำแหน่ง</th>
+                                    <th class="px-4 py-3 text-left font-semibold text-slate-600">กลุ่มการเรียนรู้</th>
+                                    <th class="px-4 py-3 text-right font-semibold text-slate-600">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-staff-table" class="divide-y divide-slate-200">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL: CASE DETAIL & ACKNOWLEDGEMENT       -->
+    <!-- ========================================== -->
+    <div id="case-modal" onclick="closeCaseModal()" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center overflow-y-auto safe-modal-backdrop">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-4xl w-full flex flex-col shadow-2xl overflow-hidden my-auto safe-modal-card">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-teal-800 text-white flex justify-between items-center shrink-0">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="modal-case-code" class="bg-teal-950/60 text-teal-200 text-xs font-mono px-2.5 py-0.5 rounded-md">DE-001</span>
+                        <span id="modal-patient-type-badge" class="bg-amber-400 text-slate-900 text-xs font-bold px-2.5 py-0.5 rounded-md">เคส OPD</span>
+                        <span id="modal-case-date" class="text-xs text-teal-200">วันที่เกิดเหตุ: -</span>
+                    </div>
+                    <h3 id="modal-case-title" class="text-lg sm:text-xl font-bold mt-1.5">ชนิดของ ERROR</h3>
+                </div>
+                <button onclick="closeCaseModal()" class="text-teal-200 hover:text-white p-1 rounded-lg hover:bg-teal-700 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                
+                <!-- 3 Key Classification Boxes -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200">
+                        <span class="text-xs font-semibold text-amber-800 block mb-1">ประเภทเคส (OPD / IPD)</span>
+                        <p id="modal-patient-type-box" class="font-bold text-slate-900 text-sm sm:text-base"></p>
+                    </div>
+                    <div class="bg-teal-50/70 p-4 rounded-xl border border-teal-200">
+                        <span class="text-xs font-semibold text-teal-800 block mb-1">ชนิดของ ERROR</span>
+                        <p id="modal-error-type-box" class="font-bold text-slate-900 text-sm sm:text-base"></p>
+                    </div>
+                    <div class="bg-indigo-50/70 p-4 rounded-xl border border-indigo-200">
+                        <span class="text-xs font-semibold text-indigo-800 block mb-1">ชนิดของยา-วัสดุเวชภัณฑ์</span>
+                        <p id="modal-drug-category" class="font-bold text-slate-900 text-sm sm:text-base"></p>
+                    </div>
+                </div>
+
+                <!-- Severity Banner -->
+                <div id="modal-severity-box" class="p-4 rounded-xl flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider opacity-80">ความรุนแรง NCC-MERP Index</span>
+                        <p id="modal-severity-text" class="font-bold text-sm sm:text-base mt-1 leading-relaxed"></p>
+                    </div>
+                </div>
+
+                <!-- Image Gallery -->
+                <div>
+                    <h4 class="text-sm font-bold text-slate-700 mb-2 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        ภาพประกอบเหตุการณ์ / ใบสั่งยา / ลักษณะยา (คลิกที่ภาพเพื่อขยาย)
+                    </h4>
+                    <div id="modal-images-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <!-- Images injected here -->
+                    </div>
+                </div>
+
+                <!-- Details Section -->
+                <div class="space-y-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h4 class="text-sm font-bold text-slate-800 mb-1">1. รายละเอียดเหตุการณ์ที่เกิดขึ้น</h4>
+                        <p id="modal-case-details" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-rose-50/60 p-4 rounded-xl border border-rose-100">
+                            <h4 class="text-sm font-bold text-rose-900 mb-1">2. สาเหตุของความคลาดเคลื่อน (Root Cause)</h4>
+                            <p id="modal-case-cause" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                        <div class="bg-emerald-50/60 p-4 rounded-xl border border-emerald-100">
+                            <h4 class="text-sm font-bold text-emerald-900 mb-1">3. แนวทางแก้ไขในอนาคต</h4>
+                            <p id="modal-case-solution" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learner Registration / Sign-off Box -->
+                <div class="bg-teal-50 p-5 rounded-2xl border border-teal-200 mt-6">
+                    <h4 class="text-base font-bold text-teal-900 mb-1 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        ลงทะเบียนยืนยันการศึกษาบทเรียนนี้
+                    </h4>
+                    <p class="text-xs text-teal-700 mb-4">กรุณาเลือกรายชื่อของท่านเพื่อบันทึกประวัติการเข้าอ่านกรณีศึกษา</p>
+
+                    <form onsubmit="submitLessonCompletion(event)" class="space-y-3">
+                        <input type="hidden" id="modal-current-case-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-teal-900 mb-1">เลือกชื่อ-นามสกุล ของท่าน *</label>
+                                <select id="learner-select" required onchange="syncLearnerGroupBadge()" class="w-full px-3 py-2 bg-white border border-teal-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                                    <option value="">-- เลือกรายชื่อบุคลากร --</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-teal-900 mb-1">กลุ่มเข้าเรียน (ตามที่ผู้ดูแลบันทึก)</label>
+                                <div id="learner-group-display" class="w-full px-3 py-2 bg-white/80 border border-teal-200 rounded-xl text-sm min-h-[38px] flex items-center text-slate-400">
+                                    รอการเลือกรายชื่อ...
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-teal-900 mb-1">สิ่งที่ได้เรียนรู้ / ข้อเสนอแนะเพิ่มเติม</label>
+                                <input type="text" id="learner-note" placeholder="ระบุสั้นๆ (ถ้ามี)" class="w-full px-3 py-2 bg-white border border-teal-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-teal-600">
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="px-5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
+                                บันทึกการเข้าเรียน
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: FULL IMAGE LIGHTBOX                 -->
+    <!-- ========================================== -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center cursor-zoom-out safe-modal-backdrop">
+        <img id="lightbox-img" src="" alt="ภาพขยาย" class="max-w-full max-h-[85dvh] rounded-lg shadow-2xl object-contain">
+        <button class="absolute top-5 right-5 text-white bg-white/20 hover:bg-white/30 p-2 rounded-full">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL: CASE PUBLISHED POPUP                -->
+    <!-- ========================================== -->
+    <div id="publish-success-modal" onclick="closePublishModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center safe-modal-backdrop">
+        <div onclick="event.stopPropagation()" class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-emerald-100 text-center space-y-5 overflow-y-auto safe-modal-card">
+            <div class="mx-auto w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <div class="space-y-1.5">
+                <h3 id="publish-modal-title" class="text-xl font-bold text-slate-900">บันทึกและเผยแพร่เรียบร้อยแล้ว</h3>
+                <p id="publish-modal-subtitle" class="text-sm text-slate-600">กรณีศึกษาถูกเพิ่มเข้าสู่หน้า "1. บทเรียนกรณีศึกษา" เรียบร้อยแล้ว</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-left text-xs text-slate-700 space-y-1">
+                <div><span class="font-semibold text-slate-500">รหัสเคส:</span> <span id="publish-modal-code" class="font-mono font-bold text-teal-800">-</span></div>
+                <div><span class="font-semibold text-slate-500">ประเภทเคส:</span> <span id="publish-modal-patient-type" class="font-medium text-slate-900">-</span></div>
+                <div><span class="font-semibold text-slate-500">ชนิดของ ERROR:</span> <span id="publish-modal-error-type" class="font-medium text-slate-900">-</span></div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button type="button" onclick="closePublishModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-medium transition-colors">
+                    ปิดหน้าต่าง
+                </button>
+                <button type="button" onclick="goToLessonsFromPublishModal()" class="flex-1 px-4 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-sm font-semibold shadow-sm transition-colors">
+                    ไปหน้าบทเรียนกรณีศึกษา →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-4" style="padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500 text-center sm:text-left">
+            <span>PharmLearn RM — ระบบเรียนรู้กรณีศึกษาความคลาดเคลื่อนทางยา (Dispensing Error)</span>
+            <span>กลุ่มงานเภสัชกรรม • เพื่อการพัฒนาคุณภาพและความปลอดภัยด้านยา</span>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // 0. SAFE STORAGE WRAPPER
+        // ==========================================
+        const memoryFallbackStorage = {};
+        const safeStorage = {
+            getItem(key) {
+                try {
+                    return window.localStorage.getItem(key);
+                } catch (e) {
+                    return memoryFallbackStorage[key] || null;
+                }
+            },
+            setItem(key, value) {
+                try {
+                    window.localStorage.setItem(key, value);
+                } catch (e) {
+                    memoryFallbackStorage[key] = value;
+                }
+            }
+        };
+
+        // ==========================================
+        // 1. INITIAL DATA & STATE MANAGEMENT
+        // ==========================================
+        const SEVERITY_DESCRIPTIONS = {
+            'A': 'A (เกิดขึ้นที่นี่) เกิดขึ้นแล้วจากตัวเองค้นพบ และปรับแก้ไขได้ไม่ได้ส่งผลกระทบถึงผู้อื่นหรือผู้ป่วย',
+            'B': 'B (เกิดที่ไกล) เกิดเหตุการณ์/ความผิดพลาดขึ้นแล้วโดยส่งต่อเหตุการณ์ /ความผิดพลาดนั้นไปที่ผู้อื่น แต่สามารถตรวจพบ และแก้ไขได้ โดยยังไม่มีผลกระทบใดๆ ต่อผู้ป่วย หรือผู้อื่น',
+            'C': 'C (เกิดกับใคร) เกิดเหตุการณ์/ ความผิดพลาดขึ้นและมีผลกระทบถึงผู้ป่วย หรือบุคลากร แต่ไม่เกิดอันตราย หรือ เสียหาย',
+            'D': 'D (ให้ระวัง) เกิดความผิดพลาดขึ้น มีผลกระทบถึงผู้ป่วยหรือบุคลากร ต้องให้การดูแลเฝ้าระวังเป็นพิเศษว่าจะไม่เป็นอันตราย',
+            'E': 'E (ต้องรักษา) เกิดความผิดพลาดขึ้น มีผลกระทบถึงผู้ป่วยหรือบุคลากร เกิดอันตรายชั่วคราวที่ต้องแก้ไข/รักษาเพิ่มมากขึ้น',
+            'F': 'F (เยียวยานาน) เกิดความผิดพลาดขึ้น มีผลกระทบที่ต้องใช้เวลาแก้ไขนานกว่าปกติ หรือเกินกำหนด ผู้ป่วยหรือบุคลากร ต้องรักษา/นอนโรงพยาบาลนานขึ้น',
+            'G': 'G (ต้องพิการ) เกิดความผิดพลาดถึงผู้ป่วยหรือ บุคลากร ที่ทำให้เกิดความพิการถาวร หรือมีผลกระทบทำให้ชื่อเสียง /ความเชื่อถือ และ/หรือมีการร้องเรียน',
+            'H': 'H (ต้องการปั๊ม) เกิดความผิดพลาด ถึงผู้ป่วยหรือบุคลากร มีผลทำให้ต้องทำการช่วยชีวิต หรือกรณีทำให้เสียชื่อเสียงและ/หรือมีการเรียกร้องค่าเสียหายจากโรงพยาบาล',
+            'I': 'I (จำใจลา) เกิดความผิดพลาด ถึงผู้ป่วย หรือบุคลากร ที่เป็นสาเหตุทำให้เสียชีวิต เสียชื่อเสียง โดยมีกรฟ้องร้องทางศาล /สื่อ'
+        };
+
+        const SEVERITY_SHORT_LABELS = {
+            'A': 'A (เกิดขึ้นที่นี่)',
+            'B': 'B (เกิดที่ไกล)',
+            'C': 'C (เกิดกับใคร)',
+            'D': 'D (ให้ระวัง)',
+            'E': 'E (ต้องรักษา)',
+            'F': 'F (เยียวยานาน)',
+            'G': 'G (ต้องพิการ)',
+            'H': 'H (ต้องการปั๊ม)',
+            'I': 'I (จำใจลา)'
+        };
+
+        const DEFAULT_ROOT_CAUSE_OPTIONS = [
+            "ยาชื่อพ้อง มองคล้าย (LASA)",
+            "กล่องยาหรือแผงยามีสีและรูปแบบคล้ายคลึงกัน",
+            "ตำแหน่งวางยาบนชั้นวางอยู่ติดกันโดยไม่มีป้ายกั้น",
+            "ความเร่งรีบ / ปริมาณงานมากในช่วงเวลาเร่งด่วน",
+            "ขาดการทวนสอบซ้ำ (Double Check) ก่อนส่งมอบยา",
+            "อ่านลายมือแพทย์หรือคำสั่งใช้ยาในระบบไม่ชัดเจน",
+            "ความเหนื่อยล้า / ขาดสมาธิขณะปฏิบัติงาน"
+        ];
+
+        const DEFAULT_ERROR_TYPE_OPTIONS = [
+            "คีย์ผิด ( ชนิด, ความแรง ,จำนวน , วิธีใช้ผิด , รูปแบบ , คีย์โดยไม่มีคำสั่งแพทย์ ,ไม่ Offยา , Off ยาผิดเตียง , Off ยาผิดตัว )",
+            "จัดยาผิดตัว",
+            "จัดยาผิดขนาด",
+            "จัดยาผิดรูปแบบ",
+            "จัดยาผิดจำนวน (เกิน/ขาด ไม่จัด)",
+            "คีย์ผิดเตียง / ผิด VN"
+        ];
+
+        const LEARNER_GROUP_LABELS = {
+            'OPD_ONLY': 'กลุ่มดูเคส OPD',
+            'IPD_ONLY': 'กลุ่มดูเคส IPD',
+            'BOTH': 'กลุ่มดูเคสทั้งหมด(OPD&IPD)'
+        };
+
+        function getGroupBadgeClass(groupKey) {
+            if (groupKey === 'OPD_ONLY') return 'bg-sky-100 text-sky-800 border border-sky-200';
+            if (groupKey === 'IPD_ONLY') return 'bg-purple-100 text-purple-800 border border-purple-200';
+            return 'bg-teal-100 text-teal-800 border border-teal-200';
+        }
+
+        function doesCaseMatchLearnerGroup(caseObj, groupKey) {
+            const pType = caseObj.patientType || 'เคส OPD';
+            if (groupKey === 'BOTH') return true;
+            if (groupKey === 'OPD_ONLY') return pType.includes('OPD');
+            if (groupKey === 'IPD_ONLY') return pType.includes('IPD');
+            return true;
+        }
+
+        const defaultStaff = [
+            { id: 'PH001', name: 'ภก.ธนพล รักษาดี', role: 'เภสัชกร', group: 'BOTH' },
+            { id: 'PH002', name: 'ภญ.วิภาดา ใจงาม', role: 'เภสัชกร', group: 'OPD_ONLY' },
+            { id: 'PH003', name: 'ภญ.กมลชนก สุขสันต์', role: 'เภสัชกร', group: 'IPD_ONLY' },
+            { id: 'PT001', name: 'นายเอกชัย มั่นคง', role: 'ผู้ช่วยเภสัชกร', group: 'OPD_ONLY' },
+            { id: 'PT002', name: 'น.ส.สุนิสา เก่งงาน', role: 'ผู้ช่วยเภสัชกร', group: 'BOTH' },
+            { id: '1467', name: 'คุณ สมพร ครุณวรรณพิมล', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '1737', name: 'คุณ ชวนพิศ ประเสริฐสุพรรณ', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '5640', name: 'คุณ กาญจนา นิวงษา', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '6298', name: 'คุณ กาญจนา เสาสูงยาง', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '6847', name: 'คุณ อุไรลักษณ์ ศรีอินทร์', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '7547', name: 'คุณ กัญฑ์หทัย จำรัสศรี', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '7707', name: 'คุณ ทัดเทพ พระแท่น', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '7840', name: 'คุณ เจนวิทย์ ค่ายแสง', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '7903', name: 'คุณ ศศิมณฑล ชูนำไชย', role: 'ผู้ช่วยเภสัชกร', group: 'IPD_ONLY' },
+            { id: '4085', name: 'ภญ. กอบกาญจน์ สินทรัพย์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '5798', name: 'ภญ. กัลยา งามวิริยะพงศ์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '6731', name: 'ภญ. ภัสสร เรืองศิริกุลชัย', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200703', name: 'ภก. ชูศักดิ์ ตั้งจิตยงสิวะ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '2717', name: 'ภญ. มนทกานต์ อิฐรัตน์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '2918', name: 'ภญ. กันยารัตน์ ตันติชุติมา', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '3212', name: 'ภญ. มณี วชิรรัตนวงศ์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '3390', name: 'ภญ. ปฏิลักษณ์ ชุณหวิจิตรา', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '3640', name: 'ภญ. ภิรมณ เกษมชัยนันท์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '4195', name: 'ภญ. ปัญจวรรณ อำไพสุวรรณ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '4502', name: 'ภก. นันทวุฒิ เดชา', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '4505', name: 'ภก. ธีรภัทร์ ศากยะโรจน์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '5451', name: 'ภญ. วันเพ็ญ ผณินทรารักษ์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '5658', name: 'ภก. วรพจน์ ลาภเพิ่มพูนทรัพย์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '6684', name: 'ภก. พิสิษฐ์ สุวรรณนิกรกุล', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '6928', name: 'ภญ. โสภิตา ศิวิโรจน์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '6929', name: 'ภญ. พิรามล จิรภักดี', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7092', name: 'ภญ. รุ้งพลอย รุ่งรักไทย', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7101', name: 'ภญ. ณัชชา ศรีเบญจภานนท์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7256', name: 'ภก. วรชัย เริ่มมนตรี', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7541', name: 'ภญ. ชุติกาญจน์ ดิธารา', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7764', name: 'ภญ. สุดารัตน์ เกษมทรัพย์สำราญ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7890', name: 'ภญ. พิมพ์มาดา ม้าลายทอง', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7891', name: 'ภญ. พัชรนันท์ พูนวัฒนาพงษ์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7899', name: 'ภญ. กมลกัญจน์ โรจนะประเสริฐกิจ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '7912', name: 'ภญ. ศศิชา ผู้บรรเจิดกุล', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200719', name: 'ภญ. นวลลัดดา ปัญญาศรีวินิจ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '2192', name: 'ภญ. ศิริวรรณ เทพโกศลประนิธิ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200638', name: 'ภญ. สุมาลี ไชยธีรภิญโญ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200639', name: 'ภญ. สิริวรรณ ทิวทอง', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200640', name: 'ภญ. สุวรรณี ลาภอิทธิพร', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200642', name: 'ภก. วิสุจน์ วิจิตรนิเทศ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200643', name: 'ภญ. ณัฐ พิพัฒน์ปัญญานุกูล', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200646', name: 'ภญ. กาญจนา วงศ์สว่างศิริ', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200659', name: 'ภญ. ชวิศา ลีนะบรรจง', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200701', name: 'ภญ. ภัทรพร เตชะมหพันธ์', role: 'เภสัชกร', group: 'BOTH' },
+            { id: '200724', name: 'ภก. อนุชิต เสริมหัตถกิจ', role: 'เภสัชกร', group: 'BOTH' }
+        ];
+
+        const DEFAULT_FUTURE_SOLUTION_OPTIONS = [
+            "ระบบสารสนเทศ CPOE หรือ Computerized Provider Order Entry คือระบบคอมพิวเตอร์ที่ให้แพทย์ใช้ป้อนคำสั่งการรักษาผู้ป่วย",
+            "ระบบสนับสนุนการตัดสินใจทางคลินิก (Clinical Decision Support System - CDSS)",
+            "ระบบสารสนเทศช่วยคำนวณวันและจำนวนยาที่ต้องจ่ายได้อย่างแม่นยำผ่านระบบคอมพิวเตอร์ ช่วยลดข้อผิดพลาด แทนการนับและกรอกข้อมูลด้วยมือของคน",
+            "การ training พนักงาน (ฝึกอบรมพนักงาน)",
+            "Tall man Lettering คือ เทคนิคการเขียนชื่อยาที่มีชื่อคล้ายคลึงกัน (กลุ่มยา LASA) โดยทำบางส่วนของชื่อยาให้เป็น ตัวอักษรพิมพ์ใหญ่ เพื่อเน้นจุดที่แตกต่างกัน",
+            "Upgrade เครื่องจัดยาอัตโนมัติรุ่นใหม่",
+            "แผนกไอที สืบค้นหาต้นเหตุ และแก้ไขความผิดพลาดที่เกิดขึ้น",
+            "ระบบสารสนเทศพื้นฐานเดิม เช่น แก้ไขข้อความบนฉลากยา เป็นต้น",
+            "ระบบบ้านเลขที่ และ/หรือ ไฟนำทาง"
+        ];
+
+        function createMockPrescriptionSVG(title, drug1, drug2, note) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+                <rect width="600" height="400" fill="#f8fafc" stroke="#cbd5e1" stroke-width="4"/>
+                <rect x="20" y="20" width="560" height="60" fill="#0f766e" rx="8"/>
+                <text x="40" y="57" font-family="sans-serif" font-size="22" font-weight="bold" fill="#ffffff">${title}</text>
+                <rect x="30" y="100" width="220" height="35" fill="#cbd5e1" rx="4"/>
+                <text x="40" y="123" font-family="sans-serif" font-size="14" fill="#475569">[ปิดบังข้อมูลผู้ป่วย - PDPA]</text>
+                <line x1="30" y1="155" x2="570" y2="155" stroke="#e2e8f0" stroke-width="2"/>
+                <text x="40" y="195" font-family="sans-serif" font-size="20" font-weight="bold" fill="#0f172a">Rx: ${drug1}</text>
+                <text x="40" y="240" font-family="sans-serif" font-size="20" font-weight="bold" fill="#dc2626">จัดจริง: ${drug2}</text>
+                <rect x="30" y="280" width="540" height="80" fill="#fef2f2" stroke="#fecaca" stroke-width="2" rx="8"/>
+                <text x="45" y="315" font-family="sans-serif" font-size="16" font-weight="bold" fill="#991b1b">จุดสังเกต:</text>
+                <text x="45" y="340" font-family="sans-serif" font-size="15" fill="#7f1d1d">${note}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        const defaultCases = [
+            {
+                id: 'c1',
+                code: 'DE-2026-001',
+                patientType: 'เคส OPD',
+                date: '2026-11-15',
+                title: 'จัดยาผิดขนาด',
+                drugCategory: 'ยาทั่วไป',
+                severity: 'B',
+                details: 'ผู้ป่วยนอก (OPD) ได้รับคำสั่งใช้ยา Enalapril 5 mg 1x1 pc พนักงานจัดยาหยิบยา Enalapril 20 mg ใส่ซองยาแทน เภสัชกรผู้ตรวจสอบ (Pre-dispensing check) ตรวจพบความผิดพลาดก่อนเรียกผู้ป่วยรับยา จึงได้เปลี่ยนยาให้ถูกต้อง',
+                cause: '• กล่องยาหรือแผงยามีสีและรูปแบบคล้ายคลึงกัน\n• ตำแหน่งวางยาบนชั้นวางอยู่ติดกันโดยไม่มีป้ายกั้น\n• ความเร่งรีบ / ปริมาณงานมากในช่วงเวลาเร่งด่วน',
+                solution: '• ระบบบ้านเลขที่ และ/หรือ ไฟนำทาง\n• การ training พนักงาน (ฝึกอบรมพนักงาน)',
+                images: [
+                    createMockPrescriptionSVG('ตัวอย่างใบสั่งยา (OPD)', 'Enalapril 5 mg #30 tabs', 'Enalapril 20 mg #30 tabs', 'ความแรงต่างกัน 4 เท่า หากหลุดไปอาจเกิด Hypotension รุนแรง'),
+                    createMockPrescriptionSVG('เปรียบเทียบลักษณะแผงยา', 'แผงสีเงิน ตัวอักษรสีน้ำเงิน (5 mg)', 'แผงสีเงิน ตัวอักษรสีน้ำเงินเข้ม (20 mg)', 'สีตัวอักษรบนฟอยล์ใกล้เคียงกันมาก')
+                ]
+            },
+            {
+                id: 'c2',
+                code: 'DE-2026-002',
+                patientType: 'เคส OPD',
+                date: '2026-12-02',
+                title: 'จัดยาผิดตัว',
+                drugCategory: 'ยาทั่วไป',
+                severity: 'C',
+                details: 'ผู้ป่วยมาด้วยอาการผื่นแพ้ แพทย์สั่งยา Hydroxyzine 10 mg 1 tab tid pc แต่ห้องยาจัดและจ่ายยา Hydralazine 25 mg (ยาลดความดันโลหิต) ให้ผู้ป่วยไป ผู้ป่วยรับประทานไป 1 มื้อแล้วรู้สึกมึนศีรษะ จึงนำยากลับมาสอบถามที่ห้องยา ตรวจวัดความดันโลหิตอยู่ในเกณฑ์ปกติ ไม่มีอันตรายรุนแรง',
+                cause: '• ยาชื่อพ้อง มองคล้าย (LASA)\n• ขาดการทวนสอบซ้ำ (Double Check) ก่อนส่งมอบยา',
+                solution: '• Tall man Lettering คือ เทคนิคการเขียนชื่อยาที่มีชื่อคล้ายคลึงกัน (กลุ่มยา LASA) โดยทำบางส่วนของชื่อยาให้เป็น ตัวอักษรพิมพ์ใหญ่ เพื่อเน้นจุดที่แตกต่างกัน',
+                images: [
+                    createMockPrescriptionSVG('ใบสั่งยาผู้ป่วยนอก', 'Hydroxyzine 10 mg (แก้แพ้)', 'Hydralazine 25 mg (ลดความดัน)', 'ชื่อยาขึ้นต้นด้วย Hydr- และลงท้ายด้วย -zine เหมือนกัน')
+                ]
+            }
+        ];
+
+        const defaultLogs = [
+            { id: 'l1', caseId: 'c1', staffId: 'PH001', timestamp: '2026-11-16 09:30', note: 'รับทราบครับ จะระมัดระวังการดูความแรงบนแผงยามากขึ้น' },
+            { id: 'l2', caseId: 'c1', staffId: 'PH002', timestamp: '2026-11-16 10:15', note: 'เห็นด้วยกับการแยกชั้นวางยา LASA ค่ะ' },
+            { id: 'l3', caseId: 'c2', staffId: 'PH001', timestamp: '2026-12-03 14:20', note: 'Tall Man Lettering ช่วยได้มากครับ' }
+        ];
+
+        function loadParsedData(key, fallback) {
+            try {
+                const raw = safeStorage.getItem(key);
+                if (!raw) return fallback;
+                const parsed = JSON.parse(raw);
+                return Array.isArray(fallback) && !Array.isArray(parsed) ? fallback : parsed;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(value) {
+            return String(value ?? '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        }
+
+        let cases = loadParsedData('pharm_cases', defaultCases);
+        let staffList = loadParsedData('pharm_staff', defaultStaff);
+        let completionLogs = loadParsedData('pharm_logs', defaultLogs);
+        let errorTypeOptions = loadParsedData('pharm_error_types', DEFAULT_ERROR_TYPE_OPTIONS);
+        let rootCauseOptions = loadParsedData('pharm_root_causes', DEFAULT_ROOT_CAUSE_OPTIONS);
+        let futureSolutionOptions = loadParsedData('pharm_future_solutions', DEFAULT_FUTURE_SOLUTION_OPTIONS);
+        let currentUploadedImages = [];
+        let pdpaEditingIndex = null;
+        let pdpaHistoryStack = [];
+        let pdpaToolMode = 'redact';
+        let pdpaDrawing = false;
+        let pdpaStartX = 0;
+        let pdpaStartY = 0;
+        let pdpaBaseSnapshot = null;
+        const DEFAULT_ADMIN_PASSCODE = '1234';
+        let adminPasscode = safeStorage.getItem('pharm_admin_passcode') || DEFAULT_ADMIN_PASSCODE;
+        let isAdminAuthenticated = false;
+
+        function saveDataToStorage() {
+            safeStorage.setItem('pharm_cases', JSON.stringify(cases));
+            safeStorage.setItem('pharm_staff', JSON.stringify(staffList));
+            safeStorage.setItem('pharm_logs', JSON.stringify(completionLogs));
+            safeStorage.setItem('pharm_error_types', JSON.stringify(errorTypeOptions));
+            safeStorage.setItem('pharm_root_causes', JSON.stringify(rootCauseOptions));
+            safeStorage.setItem('pharm_future_solutions', JSON.stringify(futureSolutionOptions));
+        }
+
+        // ==========================================
+        // 2. UI & NAVIGATION CONTROLS
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgColor = type === 'success' ? 'bg-teal-800' : (type === 'error' ? 'bg-rose-600' : 'bg-slate-800');
+            
+            toast.className = `${bgColor} text-white px-5 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0`;
+            const span = document.createElement('span');
+            span.textContent = message;
+            toast.appendChild(span);
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function switchAdminSubTab(subTab) {
+            const tabs = ['add-case', 'manage-cases', 'manage-staff'];
+            tabs.forEach(t => {
+                const view = document.getElementById(`admin-view-${t}`);
+                const btn = document.getElementById(`subtab-${t}`);
+                if (view) view.classList.toggle('hidden', t !== subTab);
+                if (btn) {
+                    if (t === subTab) {
+                        btn.classList.add('border-teal-600', 'text-teal-700', 'font-semibold');
+                        btn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+                    } else {
+                        btn.classList.remove('border-teal-600', 'text-teal-700', 'font-semibold');
+                        btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+                    }
+                }
+            });
+
+            if (subTab === 'manage-staff') {
+                renderAdminTables();
+            }
+        }
+
+        function switchTab(tabName) {
+            ['lessons', 'summary', 'admin'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('bg-white', 'text-teal-900', 'shadow-sm');
+                btn.classList.add('text-teal-100', 'hover:bg-teal-700/50');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('text-teal-100', 'hover:bg-teal-700/50');
+            activeBtn.classList.add('bg-white', 'text-teal-900', 'shadow-sm');
+
+            if (tabName === 'lessons') filterLessons();
+            if (tabName === 'summary') renderSummaryView();
+            if (tabName === 'admin') openAdminView();
+        }
+
+        // ==========================================
+        // 3. LESSONS VIEW & SEARCH LOGIC
+        // ==========================================
+        function filterLessons() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const groupFilter = document.getElementById('filter-learner-group').value;
+            const sevFilter = document.getElementById('filter-severity').value;
+            const sortOrder = document.getElementById('sort-order').value;
+
+            let filtered = cases.filter(c => {
+                const matchText = c.title.toLowerCase().includes(query) || 
+                                  c.code.toLowerCase().includes(query) || 
+                                  (c.patientType && c.patientType.toLowerCase().includes(query)) ||
+                                  (c.drugCategory && c.drugCategory.toLowerCase().includes(query)) ||
+                                  c.details.toLowerCase().includes(query) || 
+                                  c.cause.toLowerCase().includes(query) ||
+                                  (c.solution && c.solution.toLowerCase().includes(query));
+                const matchGroup = doesCaseMatchLearnerGroup(c, groupFilter);
+                const matchSev = (sevFilter === 'ALL') || (c.severity === sevFilter);
+                return matchText && matchGroup && matchSev;
+            });
+
+            const severityRank = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8, I: 9 };
+            filtered.sort((a, b) => {
+                if (sortOrder === 'newest') return new Date(b.date) - new Date(a.date);
+                if (sortOrder === 'oldest') return new Date(a.date) - new Date(b.date);
+                if (sortOrder === 'severity') return (severityRank[b.severity] || 0) - (severityRank[a.severity] || 0);
+                return 0;
+            });
+
+            document.getElementById('total-cases-count').textContent = cases.length;
+            renderLessonCards(filtered, query);
+        }
+
+        function renderLessonCards(caseList, query = '') {
+            const grid = document.getElementById('lessons-grid');
+            grid.innerHTML = '';
+
+            if (caseList.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200">
+                        <p class="text-slate-500 font-medium">ไม่พบกรณีศึกษาที่ตรงกับเงื่อนไขการค้นหา</p>
+                    </div>`;
+                return;
+            }
+
+            caseList.forEach(c => {
+                const eligibleStaff = staffList.filter(s => doesCaseMatchLearnerGroup(c, s.group || 'BOTH'));
+                const readCount = new Set(
+                    completionLogs
+                        .filter(l => l.caseId === c.id && eligibleStaff.some(s => s.id === l.staffId))
+                        .map(l => l.staffId)
+                ).size;
+                const thumbImg = (c.images && c.images.length > 0) ? c.images[0] : createMockPrescriptionSVG(c.code, 'ไม่มีรูปภาพประกอบ', '', '');
+                const shortSev = SEVERITY_SHORT_LABELS[c.severity] || `ระดับ ${c.severity}`;
+                const drugCat = c.drugCategory || 'ยาทั่วไป';
+                const patientType = c.patientType || 'เคส OPD';
+                const patientTypeBadgeColor = patientType.includes('IPD') ? 'bg-purple-600 text-white' : 'bg-sky-600 text-white';
+
+                let matchBadgesHTML = '';
+                if (query) {
+                    const matchedCause = c.cause && c.cause.toLowerCase().includes(query);
+                    const matchedSolution = c.solution && c.solution.toLowerCase().includes(query);
+                    if (matchedCause || matchedSolution) {
+                        matchBadgesHTML = `<div class="flex flex-wrap gap-1.5 mt-2 pt-2 border-t border-slate-100">`;
+                        if (matchedCause) {
+                            matchBadgesHTML += `<span class="text-[11px] bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-md font-medium">พบคำค้นใน: สาเหตุ</span>`;
+                        }
+                        if (matchedSolution) {
+                            matchBadgesHTML += `<span class="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-md font-medium">พบคำค้นใน: แนวทางแก้ไข</span>`;
+                        }
+                        matchBadgesHTML += `</div>`;
+                    }
+                }
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-all flex flex-col justify-between group';
+                card.innerHTML = `
+                    <div>
+                        <div class="relative h-44 bg-slate-100 overflow-hidden border-b border-slate-100">
+                            <img src="${escapeHTML(thumbImg)}" alt="${escapeHTML(c.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                                <span class="bg-slate-900/80 backdrop-blur-sm text-white text-xs font-mono px-2.5 py-1 rounded-lg">${escapeHTML(c.code)}</span>
+                                <span class="${patientTypeBadgeColor} text-xs font-semibold px-2.5 py-1 rounded-lg shadow-sm">${escapeHTML(patientType)}</span>
+                                ${c.images && c.images.length > 1 ? `<span class="bg-teal-700/90 text-white text-xs px-2 py-1 rounded-lg">+${c.images.length - 1} รูป</span>` : ''}
+                            </div>
+                            <div class="absolute top-3 right-3">
+                                <span class="severity-badge-${escapeAttr(c.severity)} text-xs font-bold px-2.5 py-1 rounded-lg shadow-sm">
+                                    ${escapeHTML(shortSev)}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-xs text-slate-400 mb-2.5">วันที่เกิดเหตุ: ${formatThaiDate(c.date)}</p>
+                            <div class="space-y-1.5 mb-3 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                <div class="text-xs text-slate-700">
+                                    <span class="font-semibold text-amber-800">ประเภทเคส:</span>
+                                    <span class="font-medium text-slate-900">${escapeHTML(patientType)}</span>
+                                </div>
+                                <div class="text-xs text-slate-700">
+                                    <span class="font-semibold text-teal-800">ชนิดของ ERROR:</span>
+                                    <span class="font-medium text-slate-900">${escapeHTML(c.title)}</span>
+                                </div>
+                                <div class="text-xs text-slate-700">
+                                    <span class="font-semibold text-indigo-800">ชนิดของยา-วัสดุเวชภัณฑ์:</span>
+                                    <span class="font-medium text-slate-900">${escapeHTML(drugCat)}</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">${escapeHTML(c.details)}</p>
+                            ${matchBadgesHTML}
+                        </div>
+                    </div>
+                    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs font-medium text-slate-500">
+                            อ่านแล้ว: <strong class="text-teal-700">${readCount}/${eligibleStaff.length}</strong> คน
+                        </span>
+                        <button onclick="openCaseModal('${escapeHTML(c.id)}')" class="px-4 py-1.5 bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold rounded-lg transition-colors">
+                            เปิดอ่านบทเรียน
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 4. CASE DETAIL MODAL & SIGN-OFF
+        // ==========================================
+        function openCaseModal(caseId) {
+            const c = cases.find(item => item.id === caseId);
+            if (!c) return;
+
+            const patientType = c.patientType || 'เคส OPD';
+
+            document.getElementById('modal-current-case-id').value = c.id;
+            document.getElementById('modal-case-code').textContent = c.code;
+            document.getElementById('modal-patient-type-badge').textContent = patientType;
+            document.getElementById('modal-case-date').textContent = `วันที่เกิดเหตุ: ${formatThaiDate(c.date)}`;
+            document.getElementById('modal-case-title').textContent = `ชนิดของ ERROR: ${c.title}`;
+            document.getElementById('modal-patient-type-box').textContent = patientType;
+            document.getElementById('modal-error-type-box').textContent = c.title;
+            document.getElementById('modal-drug-category').textContent = c.drugCategory || 'ยาทั่วไป';
+
+            const sevBox = document.getElementById('modal-severity-box');
+            sevBox.className = `p-4 rounded-xl flex items-center justify-between severity-badge-${escapeAttr(c.severity)}`;
+            document.getElementById('modal-severity-text').textContent = SEVERITY_DESCRIPTIONS[c.severity] || `ระดับ ${c.severity}`;
+
+            document.getElementById('modal-case-details').textContent = c.details;
+            document.getElementById('modal-case-cause').textContent = c.cause;
+            document.getElementById('modal-case-solution').textContent = c.solution;
+
+            const imgGrid = document.getElementById('modal-images-grid');
+            imgGrid.innerHTML = '';
+            if (c.images && c.images.length > 0) {
+                c.images.forEach((imgSrc, idx) => {
+                    const imgWrapper = document.createElement('div');
+                    imgWrapper.className = 'relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-video cursor-zoom-in group';
+                    imgWrapper.onclick = () => openLightbox(imgSrc);
+                    imgWrapper.innerHTML = `
+                        <img src="${imgSrc}" alt="ภาพประกอบ ${idx + 1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+                        <div class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] px-2 py-0.5 rounded">รูปที่ ${idx + 1} (คลิกขยาย)</div>
+                    `;
+                    imgGrid.appendChild(imgWrapper);
+                });
+            } else {
+                imgGrid.innerHTML = `<p class="text-xs text-slate-400 col-span-full">ไม่มีรูปภาพประกอบสำหรับกรณีศึกษานี้</p>`;
+            }
+
+            populateLearnerSelect();
+            syncLearnerGroupBadge();
+
+            document.getElementById('learner-note').value = '';
+            document.getElementById('case-modal').classList.remove('hidden');
+        }
+
+        function populateLearnerSelect() {
+            const caseId = document.getElementById('modal-current-case-id').value;
+            const learnerSelect = document.getElementById('learner-select');
+            learnerSelect.innerHTML = '<option value="">-- เลือกรายชื่อบุคลากร --</option>';
+
+            staffList.forEach(s => {
+                const alreadyRead = completionLogs.some(l => l.caseId === caseId && l.staffId === s.id);
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.id} - ${s.name}${alreadyRead ? ' (ลงทะเบียนแล้ว ✓)' : ''}`;
+                learnerSelect.appendChild(opt);
+            });
+        }
+
+        function syncLearnerGroupBadge() {
+            const staffId = document.getElementById('learner-select').value;
+            const display = document.getElementById('learner-group-display');
+            if (!display) return;
+
+            if (!staffId) {
+                display.className = 'w-full px-3 py-2 bg-white/80 border border-teal-200 rounded-xl text-sm min-h-[38px] flex items-center text-slate-400';
+                display.textContent = 'รอการเลือกรายชื่อ...';
+                return;
+            }
+
+            const staff = staffList.find(s => s.id === staffId);
+            const gKey = (staff && LEARNER_GROUP_LABELS[staff.group]) ? staff.group : 'BOTH';
+            const gLabel = LEARNER_GROUP_LABELS[gKey] || LEARNER_GROUP_LABELS.BOTH;
+            const gClass = getGroupBadgeClass(gKey);
+
+            display.className = 'w-full px-3 py-2 bg-white border border-teal-200 rounded-xl text-sm min-h-[38px] flex items-center';
+            const badge = document.createElement('span');
+            badge.className = `${gClass} text-xs font-semibold px-2.5 py-0.5 rounded-full`;
+            badge.textContent = gLabel;
+            display.innerHTML = '';
+            display.appendChild(badge);
+        }
+
+        function closeCaseModal() {
+            document.getElementById('case-modal').classList.add('hidden');
+        }
+
+        function submitLessonCompletion(e) {
+            e.preventDefault();
+            const caseId = document.getElementById('modal-current-case-id').value;
+            const staffId = document.getElementById('learner-select').value;
+            const note = document.getElementById('learner-note').value.trim();
+
+            if (!staffId) return;
+
+            const now = new Date();
+            const timestamp = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+            const existingIndex = completionLogs.findIndex(l => l.caseId === caseId && l.staffId === staffId);
+            if (existingIndex > -1) {
+                completionLogs[existingIndex].timestamp = timestamp;
+                if (note) completionLogs[existingIndex].note = note;
+            } else {
+                completionLogs.unshift({
+                    id: 'log_' + Date.now(),
+                    caseId,
+                    staffId,
+                    timestamp,
+                    note: note || '-'
+                });
+            }
+
+            saveDataToStorage();
+            showToast('บันทึกข้อมูลการเข้าเรียนเรียบร้อยแล้ว ขอบคุณครับ!');
+            closeCaseModal();
+            filterLessons();
+        }
+
+        function openLightbox(src) {
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 5. SUMMARY & TRACKING VIEW
+        // ==========================================
+        function renderSummaryView() {
+            const filterSelect = document.getElementById('summary-case-filter');
+            const currentVal = filterSelect.value;
+            filterSelect.innerHTML = '<option value="ALL">แสดงภาพรวมทุกเคส</option>';
+            cases.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                const shortTitle = c.title.length > 35 ? c.title.substring(0, 35) + '...' : c.title;
+                opt.textContent = `${c.code} (${c.patientType || 'OPD'}): ${shortTitle}`;
+                filterSelect.appendChild(opt);
+            });
+            if (cases.some(c => c.id === currentVal)) filterSelect.value = currentVal;
+
+            const roleFilter = document.getElementById('summary-role-filter').value;
+            const groupFilter = document.getElementById('summary-group-filter').value;
+            const filteredStaff = staffList.filter(s => {
+                const matchRole = roleFilter === 'ALL' || (s.role || '') === roleFilter;
+                const matchGroup = groupFilter === 'ALL' || (s.group || 'BOTH') === groupFilter;
+                return matchRole && matchGroup;
+            });
+            document.getElementById('stat-total-staff').textContent = filteredStaff.length;
+            
+            let totalPossible = 0;
+            let uniqueCompletions = 0;
+            filteredStaff.forEach(s => {
+                const assignedCases = cases.filter(c => doesCaseMatchLearnerGroup(c, s.group || 'BOTH'));
+                totalPossible += assignedCases.length;
+                assignedCases.forEach(c => {
+                    if (completionLogs.some(l => l.staffId === s.id && l.caseId === c.id)) {
+                        uniqueCompletions++;
+                    }
+                });
+            });
+
+            const avgPercent = totalPossible > 0 ? Math.round((uniqueCompletions / totalPossible) * 100) : 0;
+            document.getElementById('stat-avg-completion').textContent = avgPercent;
+            document.getElementById('stat-total-reads').textContent = uniqueCompletions;
+
+            renderSummaryTable();
+            renderActivityLogs();
+        }
+
+        function renderSummaryTable() {
+            const filterCaseId = document.getElementById('summary-case-filter').value;
+            const roleFilter = document.getElementById('summary-role-filter').value;
+            const groupFilter = document.getElementById('summary-group-filter').value;
+            const targetCases = filterCaseId === 'ALL' ? cases : cases.filter(c => c.id === filterCaseId);
+            const targetStaff = staffList.filter(s => {
+                const matchRole = roleFilter === 'ALL' || (s.role || '') === roleFilter;
+                const matchGroup = groupFilter === 'ALL' || (s.group || 'BOTH') === groupFilter;
+                return matchRole && matchGroup;
+            });
+
+            const thead = document.getElementById('summary-table-header');
+            let headerHTML = `
+                <th class="px-4 py-3 text-left font-semibold text-slate-700 sticky left-0 bg-slate-100 z-10">รหัส</th>
+                <th class="px-4 py-3 text-left font-semibold text-slate-700">ชื่อ-นามสกุล</th>
+                <th class="px-4 py-3 text-left font-semibold text-slate-700">ตำแหน่ง</th>
+                <th class="px-4 py-3 text-left font-semibold text-slate-700">กลุ่มการเรียนรู้</th>
+            `;
+            targetCases.forEach(c => {
+                headerHTML += `<th class="px-3 py-3 text-center font-semibold text-slate-700 whitespace-nowrap" title="${escapeHTML(c.title)}">${escapeHTML(c.code)}</th>`;
+            });
+            headerHTML += `<th class="px-4 py-3 text-center font-semibold text-teal-800 bg-teal-50">ความคืบหน้า</th>`;
+            thead.innerHTML = headerHTML;
+
+            const tbody = document.getElementById('summary-table-body');
+            tbody.innerHTML = '';
+
+            targetStaff.forEach(s => {
+                const sGroup = LEARNER_GROUP_LABELS[s.group] ? s.group : 'BOTH';
+                const gLabel = LEARNER_GROUP_LABELS[sGroup];
+                const gClass = getGroupBadgeClass(sGroup);
+                let completedCount = 0;
+                let assignedCount = 0;
+                let rowCells = `
+                    <td class="px-4 py-3 font-mono text-xs text-slate-500 sticky left-0 bg-white">${escapeHTML(s.id)}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800 whitespace-nowrap">${escapeHTML(s.name)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHTML(s.role)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="${gClass} text-[11px] font-semibold px-2 py-0.5 rounded-full">${escapeHTML(gLabel)}</span></td>
+                `;
+
+                targetCases.forEach(c => {
+                    const isAssigned = doesCaseMatchLearnerGroup(c, sGroup);
+                    const log = completionLogs.find(l => l.staffId === s.id && l.caseId === c.id);
+                    if (!isAssigned) {
+                        rowCells += `
+                            <td class="px-3 py-3 text-center">
+                                <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-slate-50 text-slate-400 text-[10px]" title="ไม่อยู่ในขอบเขตกลุ่มของเคสนี้">N/A</span>
+                            </td>`;
+                    } else if (log) {
+                        assignedCount++;
+                        completedCount++;
+                        rowCells += `
+                            <td class="px-3 py-3 text-center">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs" title="อ่านเมื่อ: ${escapeHTML(log.timestamp)}">✓</span>
+                            </td>`;
+                    } else {
+                        assignedCount++;
+                        rowCells += `
+                            <td class="px-3 py-3 text-center">
+                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-100 text-slate-400 text-xs" title="ยังไม่ได้เข้าเรียน">-</span>
+                            </td>`;
+                    }
+                });
+
+                const pct = assignedCount > 0 ? Math.round((completedCount / assignedCount) * 100) : 0;
+                const badgeColor = pct === 100 ? 'bg-emerald-100 text-emerald-800' : (pct > 0 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+                
+                rowCells += `
+                    <td class="px-4 py-3 text-center bg-teal-50/30">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeColor}">${completedCount}/${assignedCount} (${pct}%)</span>
+                    </td>`;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition-colors';
+                tr.innerHTML = rowCells;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderActivityLogs() {
+            const tbody = document.getElementById('activity-log-body');
+            tbody.innerHTML = '';
+
+            if (completionLogs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">ยังไม่มีประวัติการลงทะเบียนเรียน</td></tr>`;
+                return;
+            }
+
+            completionLogs.slice(0, 15).forEach(log => {
+                const staff = staffList.find(s => s.id === log.staffId) || { id: log.staffId, name: 'ไม่พบรายชื่อ' };
+                const c = cases.find(item => item.id === log.caseId) || { code: '-', title: 'เคสถูกลบแล้ว' };
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHTML(log.timestamp)}</td>
+                    <td class="px-4 py-3 font-mono text-xs text-slate-600">${escapeHTML(staff.id)}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800 whitespace-nowrap">${escapeHTML(staff.name)}</td>
+                    <td class="px-4 py-3 text-xs text-teal-700 font-medium">${escapeHTML(c.code)}: ${escapeHTML(c.title)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-600">${escapeHTML(log.note)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ==========================================
+        // 6. ADMIN MANAGEMENT, ROOT CAUSES & SOLUTIONS
+        // ==========================================
+        function syncAdminAuthUI() {
+            const gate = document.getElementById('admin-auth-gate');
+            const content = document.getElementById('admin-protected-content');
+            const lockBtn = document.getElementById('admin-lock-btn');
+            if (!gate || !content) return;
+
+            if (isAdminAuthenticated) {
+                gate.classList.add('hidden');
+                content.classList.remove('hidden');
+                if (lockBtn) lockBtn.classList.remove('hidden');
+            } else {
+                gate.classList.remove('hidden');
+                content.classList.add('hidden');
+                if (lockBtn) lockBtn.classList.add('hidden');
+            }
+        }
+
+        function verifyAdminPasscode(e) {
+            e.preventDefault();
+            const input = document.getElementById('admin-passcode-input');
+            const errEl = document.getElementById('admin-auth-error');
+            const entered = (input?.value || '').trim();
+
+            if (entered === adminPasscode) {
+                isAdminAuthenticated = true;
+                if (errEl) errEl.classList.add('hidden');
+                if (input) input.value = '';
+                syncAdminAuthUI();
+                renderAdminTables();
+                renderErrorTypeRadios();
+                renderRootCauseCheckboxes();
+                renderFutureSolutionCheckboxes();
+                if (!document.getElementById('edit-case-id').value) {
+                    resetCaseForm();
+                }
+                switchAdminSubTab('add-case');
+                showToast('ยืนยันรหัสผ่านผู้ดูแลระบบสำเร็จ');
+            } else {
+                if (errEl) errEl.classList.remove('hidden');
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            }
+        }
+
+        function lockAdminSession() {
+            isAdminAuthenticated = false;
+            const errEl = document.getElementById('admin-auth-error');
+            if (errEl) errEl.classList.add('hidden');
+            syncAdminAuthUI();
+            showToast('ล็อกหน้าผู้ดูแลระบบเรียบร้อยแล้ว', 'info');
+        }
+
+        function changeAdminPasscode(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-admin-passcode');
+            const confirmInput = document.getElementById('confirm-admin-passcode');
+            const nextPass = (input?.value || '').trim();
+            const confirmPass = (confirmInput?.value || '').trim();
+
+            if (nextPass.length < 4) {
+                showToast('กรุณากำหนดรหัสผ่านอย่างน้อย 4 ตัวอักษร', 'error');
+                input?.focus();
+                return;
+            }
+            if (nextPass !== confirmPass) {
+                showToast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'error');
+                confirmInput?.focus();
+                return;
+            }
+            adminPasscode = nextPass;
+            safeStorage.setItem('pharm_admin_passcode', adminPasscode);
+            if (input) input.value = '';
+            if (confirmInput) confirmInput.value = '';
+            showToast('ตั้งค่ารหัสผ่านผู้ดูแลระบบใหม่เรียบร้อยแล้ว');
+        }
+
+        function generateNextCaseCode() {
+            const year = new Date().getFullYear();
+            const nextNum = String(cases.length + 1).padStart(3, '0');
+            return `DE-${year}-${nextNum}`;
+        }
+
+        function openAdminView() {
+            syncAdminAuthUI();
+            if (!isAdminAuthenticated) {
+                const input = document.getElementById('admin-passcode-input');
+                if (input) setTimeout(() => input.focus(), 50);
+                return;
+            }
+            renderAdminTables();
+            renderErrorTypeRadios();
+            renderRootCauseCheckboxes();
+            renderFutureSolutionCheckboxes();
+            if (!document.getElementById('edit-case-id').value) {
+                resetCaseForm();
+            }
+            switchAdminSubTab('add-case');
+        }
+
+        function renderErrorTypeRadios(selectedValue = '') {
+            const container = document.getElementById('error-type-options-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (errorTypeOptions.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 italic py-1.5">ยังไม่มีตัวเลือกชนิดของ ERROR กรุณาเพิ่มตัวเลือกด้านล่าง</p>`;
+                return;
+            }
+
+            errorTypeOptions.forEach((optText, idx) => {
+                const isChecked = selectedValue === optText;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-slate-200 hover:border-teal-300 transition-colors';
+
+                const label = document.createElement('label');
+                label.className = 'flex items-start gap-2.5 cursor-pointer flex-grow';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = 'error-type';
+                radio.value = optText;
+                radio.checked = isChecked;
+                radio.className = 'mt-0.5 h-4 w-4 text-teal-700 focus:ring-teal-500 border-slate-300 shrink-0';
+
+                const span = document.createElement('span');
+                span.textContent = optText;
+
+                label.appendChild(radio);
+                label.appendChild(span);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded hover:bg-rose-50 transition-colors shrink-0';
+                delBtn.title = 'ลบตัวเลือกนี้ออก';
+                delBtn.textContent = 'ลบตัวเลือก';
+                delBtn.onclick = () => deleteErrorTypeOption(idx);
+
+                row.appendChild(label);
+                row.appendChild(delBtn);
+                container.appendChild(row);
+            });
+        }
+
+        function addErrorTypeOption() {
+            const input = document.getElementById('new-error-type-input');
+            const newVal = (input?.value || '').trim();
+            if (!newVal) {
+                showToast('กรุณาพิมพ์ข้อความตัวเลือกชนิดของ ERROR ที่ต้องการเพิ่ม', 'error');
+                input?.focus();
+                return;
+            }
+
+            const selectedRadio = document.querySelector('input[name="error-type"]:checked');
+            const selectedVal = selectedRadio ? selectedRadio.value : '';
+
+            if (!errorTypeOptions.includes(newVal)) {
+                errorTypeOptions.push(newVal);
+                saveDataToStorage();
+            }
+
+            input.value = '';
+            renderErrorTypeRadios(selectedVal || newVal);
+            showToast('เพิ่มตัวเลือกชนิดของ ERROR เรียบร้อยแล้ว');
+        }
+
+        function deleteErrorTypeOption(index) {
+            const selectedRadio = document.querySelector('input[name="error-type"]:checked');
+            const selectedVal = selectedRadio ? selectedRadio.value : '';
+
+            errorTypeOptions.splice(index, 1);
+            saveDataToStorage();
+            renderErrorTypeRadios(selectedVal);
+            showToast('ลบตัวเลือกชนิดของ ERROR ออกจากรายการแล้ว', 'info');
+        }
+
+        function renderRootCauseCheckboxes(selectedValues = []) {
+            const container = document.getElementById('root-cause-options-list');
+            container.innerHTML = '';
+
+            if (rootCauseOptions.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 italic py-2">ยังไม่มีตัวเลือกสาเหตุ กรุณาเพิ่มตัวเลือกด้านล่าง</p>`;
+                return;
+            }
+
+            rootCauseOptions.forEach((optText, idx) => {
+                const isChecked = selectedValues.includes(optText);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-rose-100 hover:border-rose-300 transition-colors';
+                
+                const label = document.createElement('label');
+                label.className = 'flex items-start gap-2.5 cursor-pointer flex-grow';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'root-cause-opt';
+                checkbox.value = optText;
+                checkbox.checked = isChecked;
+                checkbox.className = 'mt-0.5 h-4 w-4 rounded text-rose-700 focus:ring-rose-500 border-slate-300';
+
+                const span = document.createElement('span');
+                span.textContent = optText;
+
+                label.appendChild(checkbox);
+                label.appendChild(span);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded hover:bg-rose-50 transition-colors shrink-0';
+                delBtn.title = 'ลบตัวเลือกนี้ออก';
+                delBtn.textContent = 'ลบตัวเลือก';
+                delBtn.onclick = () => deleteRootCauseOption(idx);
+
+                row.appendChild(label);
+                row.appendChild(delBtn);
+                container.appendChild(row);
+            });
+        }
+
+        function addRootCauseOption() {
+            const input = document.getElementById('new-root-cause-input');
+            const newVal = input.value.trim();
+            if (!newVal) {
+                showToast('กรุณาพิมพ์ข้อความตัวเลือกสาเหตุที่ต้องการเพิ่ม', 'error');
+                return;
+            }
+
+            const currentlyChecked = Array.from(document.querySelectorAll('input[name="root-cause-opt"]:checked')).map(cb => cb.value);
+
+            if (!rootCauseOptions.includes(newVal)) {
+                rootCauseOptions.push(newVal);
+                saveDataToStorage();
+            }
+
+            if (!currentlyChecked.includes(newVal)) {
+                currentlyChecked.push(newVal);
+            }
+
+            input.value = '';
+            renderRootCauseCheckboxes(currentlyChecked);
+            showToast('เพิ่มตัวเลือกสาเหตุเรียบร้อยแล้ว');
+        }
+
+        function deleteRootCauseOption(index) {
+            const currentlyChecked = Array.from(document.querySelectorAll('input[name="root-cause-opt"]:checked')).map(cb => cb.value);
+            rootCauseOptions.splice(index, 1);
+            saveDataToStorage();
+            renderRootCauseCheckboxes(currentlyChecked);
+            showToast('ลบตัวเลือกสาเหตุออกจากรายการแล้ว', 'info');
+        }
+
+        function getSelectedRootCausesText() {
+            const checkedBoxes = document.querySelectorAll('input[name="root-cause-opt"]:checked');
+            return Array.from(checkedBoxes).map(cb => `• ${cb.value}`).join('\n');
+        }
+
+        function setSelectedRootCauses(causeStr) {
+            if (!causeStr) {
+                renderRootCauseCheckboxes([]);
+                return;
+            }
+
+            const lines = causeStr.split('\n').map(l => l.replace(/^•\s*/, '').trim()).filter(Boolean);
+            
+            let addedLegacy = false;
+            lines.forEach(line => {
+                if (!rootCauseOptions.includes(line)) {
+                    rootCauseOptions.push(line);
+                    addedLegacy = true;
+                }
+            });
+            if (addedLegacy) saveDataToStorage();
+
+            renderRootCauseCheckboxes(lines);
+        }
+
+        function renderFutureSolutionCheckboxes(selectedValues = []) {
+            const container = document.getElementById('future-solution-options-list');
+            container.innerHTML = '';
+
+            if (futureSolutionOptions.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-500 italic py-2">ยังไม่มีตัวเลือกแนวทางแก้ไข กรุณาเพิ่มตัวเลือกด้านล่าง</p>`;
+                return;
+            }
+
+            futureSolutionOptions.forEach((optText, idx) => {
+                const isChecked = selectedValues.includes(optText);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg border border-emerald-100 hover:border-emerald-300 transition-colors';
+                
+                const label = document.createElement('label');
+                label.className = 'flex items-start gap-2.5 cursor-pointer flex-grow';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.name = 'future-solution';
+                checkbox.value = optText;
+                checkbox.checked = isChecked;
+                checkbox.className = 'mt-0.5 h-4 w-4 rounded text-emerald-700 focus:ring-emerald-500 border-slate-300 shrink-0';
+
+                const span = document.createElement('span');
+                span.textContent = optText;
+
+                label.appendChild(checkbox);
+                label.appendChild(span);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'text-xs text-slate-400 hover:text-rose-600 px-2 py-1 rounded hover:bg-rose-50 transition-colors shrink-0';
+                delBtn.title = 'ลบตัวเลือกนี้ออก';
+                delBtn.textContent = 'ลบตัวเลือก';
+                delBtn.onclick = () => deleteFutureSolutionOption(idx);
+
+                row.appendChild(label);
+                row.appendChild(delBtn);
+                container.appendChild(row);
+            });
+        }
+
+        function addFutureSolutionOption() {
+            const input = document.getElementById('new-future-solution-input');
+            const newVal = input.value.trim();
+            if (!newVal) {
+                showToast('กรุณาพิมพ์ข้อความแนวทางแก้ไขที่ต้องการเพิ่ม', 'error');
+                return;
+            }
+
+            const currentlyChecked = Array.from(document.querySelectorAll('input[name="future-solution"]:checked')).map(cb => cb.value);
+
+            if (!futureSolutionOptions.includes(newVal)) {
+                futureSolutionOptions.push(newVal);
+                saveDataToStorage();
+            }
+
+            if (!currentlyChecked.includes(newVal)) {
+                currentlyChecked.push(newVal);
+            }
+
+            input.value = '';
+            renderFutureSolutionCheckboxes(currentlyChecked);
+            showToast('เพิ่มตัวเลือกแนวทางแก้ไขเรียบร้อยแล้ว');
+        }
+
+        function deleteFutureSolutionOption(index) {
+            const currentlyChecked = Array.from(document.querySelectorAll('input[name="future-solution"]:checked')).map(cb => cb.value);
+            futureSolutionOptions.splice(index, 1);
+            saveDataToStorage();
+            renderFutureSolutionCheckboxes(currentlyChecked);
+            showToast('ลบตัวเลือกแนวทางแก้ไขออกจากรายการแล้ว', 'info');
+        }
+
+        function getSelectedPatientType() {
+            const selectedRadio = document.querySelector('input[name="patient-type"]:checked');
+            return selectedRadio ? selectedRadio.value : '';
+        }
+
+        function setSelectedPatientType(val) {
+            const radios = document.querySelectorAll('input[name="patient-type"]');
+            radios.forEach(r => {
+                r.checked = (r.value === val);
+            });
+        }
+
+        function getSelectedErrorType() {
+            const selectedRadio = document.querySelector('input[name="error-type"]:checked');
+            return selectedRadio ? selectedRadio.value : '';
+        }
+
+        function setSelectedErrorType(val) {
+            if (!val) {
+                renderErrorTypeRadios('');
+                return;
+            }
+
+            if (!errorTypeOptions.includes(val)) {
+                errorTypeOptions.push(val);
+                saveDataToStorage();
+            }
+            renderErrorTypeRadios(val);
+        }
+
+        function getSelectedDrugCategory() {
+            const selectedRadio = document.querySelector('input[name="drug-category"]:checked');
+            return selectedRadio ? selectedRadio.value : '';
+        }
+
+        function setSelectedDrugCategory(val) {
+            const radios = document.querySelectorAll('input[name="drug-category"]');
+            radios.forEach(r => {
+                r.checked = (r.value === val);
+            });
+        }
+
+        function setSelectedSeverity(val) {
+            const radios = document.querySelectorAll('input[name="severity-index"]');
+            radios.forEach(r => {
+                r.checked = Boolean(val) && (r.value === val);
+            });
+        }
+
+        function getSelectedSeverity() {
+            const selectedRadio = document.querySelector('input[name="severity-index"]:checked');
+            return selectedRadio ? selectedRadio.value : '';
+        }
+
+        function getFutureSolutionsText() {
+            const checkedBoxes = document.querySelectorAll('input[name="future-solution"]:checked');
+            return Array.from(checkedBoxes).map(cb => `• ${cb.value}`).join('\n');
+        }
+
+        function setFutureSolutions(solutionStr) {
+            if (!solutionStr) {
+                renderFutureSolutionCheckboxes([]);
+                return;
+            }
+
+            const lines = solutionStr.split('\n').map(l => l.replace(/^•\s*/, '').replace(/^เพิ่มเติม:\s*/, '').trim()).filter(Boolean);
+            
+            let addedLegacy = false;
+            lines.forEach(line => {
+                if (!futureSolutionOptions.includes(line)) {
+                    futureSolutionOptions.push(line);
+                    addedLegacy = true;
+                }
+            });
+            if (addedLegacy) saveDataToStorage();
+
+            renderFutureSolutionCheckboxes(lines);
+        }
+
+        function handleImageUpload(event) {
+            const files = event.target.files;
+            if (!files || files.length === 0) return;
+
+            const suspiciousNames = Array.from(files)
+                .map(f => f.name || '')
+                .filter(name => /(hn|patient|name|idcard|บัตร|ชื่อ|คนไข้)/i.test(name));
+            if (suspiciousNames.length > 0) {
+                showToast(`คำเตือน PDPA: ชื่อไฟล์ "${suspiciousNames[0]}" อาจมีข้อมูลผู้ป่วย กรุณาตรวจและปิดบังก่อนเผยแพร่`, 'info');
+            }
+
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 700;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                        currentUploadedImages.push(compressedDataUrl);
+                        renderImagePreviews();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+            event.target.value = '';
+        }
+
+        function renderImagePreviews() {
+            const container = document.getElementById('image-preview-container');
+            container.innerHTML = '';
+
+            currentUploadedImages.forEach((src, index) => {
+                const div = document.createElement('div');
+                div.className = 'relative rounded-lg overflow-hidden border border-slate-300 aspect-video bg-white group';
+                div.innerHTML = `
+                    <img src="${src}" class="w-full h-full object-cover">
+                    <button type="button" onclick="openPdpaEditor(${index})" class="absolute bottom-1 right-1 bg-slate-900/85 hover:bg-teal-700 text-white text-[10px] font-semibold px-2 py-1 rounded shadow transition-colors">
+                        ปิดบัง/เบลอ PDPA
+                    </button>
+                    <button type="button" onclick="removeUploadedImage(${index})" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full p-1 shadow hover:bg-rose-700" title="ลบรูปนี้">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                    <span class="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 rounded">รูปที่ ${index + 1}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function setPdpaToolMode(mode) {
+            pdpaToolMode = mode === 'blur' ? 'blur' : 'redact';
+            const redactBtn = document.getElementById('pdpa-mode-redact');
+            const blurBtn = document.getElementById('pdpa-mode-blur');
+            if (!redactBtn || !blurBtn) return;
+
+            if (pdpaToolMode === 'redact') {
+                redactBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white';
+                blurBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+            } else {
+                blurBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white';
+                redactBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+            }
+        }
+
+        function openPdpaEditor(index) {
+            const src = currentUploadedImages[index];
+            if (!src) return;
+            pdpaEditingIndex = index;
+            pdpaHistoryStack = [src];
+
+            const panel = document.getElementById('pdpa-editor-panel');
+            const canvas = document.getElementById('pdpa-editor-canvas');
+            const slider = document.getElementById('pdpa-brush-size');
+            const label = document.getElementById('pdpa-brush-size-label');
+            if (!panel || !canvas) return;
+
+            if (slider && label) {
+                label.textContent = `${slider.value}px`;
+                slider.oninput = () => {
+                    label.textContent = `${slider.value}px`;
+                };
+            }
+
+            const img = new Image();
+            img.onload = () => {
+                canvas.width = img.width || 700;
+                canvas.height = img.height || 420;
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                panel.classList.remove('hidden');
+                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            };
+            img.src = src;
+        }
+
+        function getCanvasCoords(canvas, event) {
+            const rect = canvas.getBoundingClientRect();
+            const sourceEvent = event.changedTouches && event.changedTouches.length
+                ? event.changedTouches[0]
+                : (event.touches && event.touches.length ? event.touches[0] : event);
+            const clientX = sourceEvent.clientX;
+            const clientY = sourceEvent.clientY;
+            const scaleX = canvas.width / (rect.width || 1);
+            const scaleY = canvas.height / (rect.height || 1);
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        function applyBlurRect(canvas, x, y, w, h) {
+            const ctx = canvas.getContext('2d');
+            const rx = Math.max(0, Math.min(x, x + w));
+            const ry = Math.max(0, Math.min(y, y + h));
+            const rw = Math.min(canvas.width - rx, Math.abs(w));
+            const rh = Math.min(canvas.height - ry, Math.abs(h));
+            if (rw < 4 || rh < 4) return;
+
+            const temp = document.createElement('canvas');
+            temp.width = Math.max(1, Math.round(rw / 12));
+            temp.height = Math.max(1, Math.round(rh / 12));
+            const tctx = temp.getContext('2d');
+            tctx.drawImage(canvas, rx, ry, rw, rh, 0, 0, temp.width, temp.height);
+
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(temp, 0, 0, temp.width, temp.height, rx, ry, rw, rh);
+            ctx.restore();
+        }
+
+        function initPdpaCanvasEvents() {
+            const canvas = document.getElementById('pdpa-editor-canvas');
+            if (!canvas || canvas.dataset.bound === 'true') return;
+            canvas.dataset.bound = 'true';
+            let activePointerId = null;
+
+            const renderStrokePreview = (pt) => {
+                const w = pt.x - pdpaStartX;
+                const h = pt.y - pdpaStartY;
+                const ctx = canvas.getContext('2d');
+                if (!pdpaBaseSnapshot) return;
+                const previewImg = new Image();
+                previewImg.onload = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(previewImg, 0, 0);
+                    if (pdpaToolMode === 'redact') {
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(pdpaStartX, pdpaStartY, w, h);
+                    } else {
+                        ctx.save();
+                        ctx.strokeStyle = '#0f766e';
+                        ctx.lineWidth = 3;
+                        ctx.setLineDash([6, 4]);
+                        ctx.strokeRect(pdpaStartX, pdpaStartY, w, h);
+                        ctx.restore();
+                    }
+                };
+                previewImg.src = pdpaBaseSnapshot;
+            };
+
+            const commitStroke = (pt) => {
+                const w = pt.x - pdpaStartX;
+                const h = pt.y - pdpaStartY;
+                const brushSize = Number(document.getElementById('pdpa-brush-size')?.value || 28);
+                if (!pdpaBaseSnapshot) return;
+                const baseImg = new Image();
+                baseImg.onload = () => {
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(baseImg, 0, 0);
+
+                    const finalW = Math.abs(w) < 6 ? brushSize * 2 : w;
+                    const finalH = Math.abs(h) < 6 ? brushSize : h;
+                    const startX = Math.abs(w) < 6 ? pt.x - brushSize : pdpaStartX;
+                    const startY = Math.abs(h) < 6 ? pt.y - brushSize / 2 : pdpaStartY;
+
+                    if (pdpaToolMode === 'redact') {
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(startX, startY, finalW, finalH);
+                    } else {
+                        applyBlurRect(canvas, startX, startY, finalW, finalH);
+                    }
+
+                    const updatedUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    currentUploadedImages[pdpaEditingIndex] = updatedUrl;
+                    pdpaHistoryStack.push(updatedUrl);
+                    renderImagePreviews();
+                };
+                baseImg.src = pdpaBaseSnapshot;
+            };
+
+            if (window.PointerEvent) {
+                canvas.addEventListener('pointerdown', (e) => {
+                    if (pdpaEditingIndex === null || activePointerId !== null) return;
+                    e.preventDefault();
+                    activePointerId = e.pointerId;
+                    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                    const pt = getCanvasCoords(canvas, e);
+                    pdpaDrawing = true;
+                    pdpaStartX = pt.x;
+                    pdpaStartY = pt.y;
+                    pdpaBaseSnapshot = canvas.toDataURL('image/jpeg', 0.92);
+                });
+
+                canvas.addEventListener('pointermove', (e) => {
+                    if (!pdpaDrawing || pdpaEditingIndex === null || e.pointerId !== activePointerId) return;
+                    e.preventDefault();
+                    renderStrokePreview(getCanvasCoords(canvas, e));
+                });
+
+                const finishPointer = (e) => {
+                    if (!pdpaDrawing || pdpaEditingIndex === null || e.pointerId !== activePointerId) return;
+                    e.preventDefault();
+                    pdpaDrawing = false;
+                    const pt = getCanvasCoords(canvas, e);
+                    try { canvas.releasePointerCapture(activePointerId); } catch (_) {}
+                    activePointerId = null;
+                    commitStroke(pt);
+                };
+
+                canvas.addEventListener('pointerup', finishPointer);
+                canvas.addEventListener('pointercancel', finishPointer);
+                return;
+            }
+
+            const startDraw = (e) => {
+                if (pdpaEditingIndex === null) return;
+                e.preventDefault();
+                const pt = getCanvasCoords(canvas, e);
+                pdpaDrawing = true;
+                pdpaStartX = pt.x;
+                pdpaStartY = pt.y;
+                pdpaBaseSnapshot = canvas.toDataURL('image/jpeg', 0.92);
+            };
+
+            const moveDraw = (e) => {
+                if (!pdpaDrawing || pdpaEditingIndex === null) return;
+                e.preventDefault();
+                renderStrokePreview(getCanvasCoords(canvas, e));
+            };
+
+            const endDraw = (e) => {
+                if (!pdpaDrawing || pdpaEditingIndex === null) return;
+                pdpaDrawing = false;
+                commitStroke(getCanvasCoords(canvas, e));
+            };
+
+            canvas.addEventListener('mousedown', startDraw);
+            canvas.addEventListener('mousemove', moveDraw);
+            window.addEventListener('mouseup', endDraw);
+            canvas.addEventListener('touchstart', startDraw, { passive: false });
+            canvas.addEventListener('touchmove', moveDraw, { passive: false });
+            window.addEventListener('touchend', endDraw);
+        }
+
+        function undoPdpaStroke() {
+            if (pdpaEditingIndex === null || pdpaHistoryStack.length <= 1) return;
+            pdpaHistoryStack.pop();
+            const prevUrl = pdpaHistoryStack[pdpaHistoryStack.length - 1];
+            currentUploadedImages[pdpaEditingIndex] = prevUrl;
+            renderImagePreviews();
+            openPdpaEditor(pdpaEditingIndex);
+            showToast('ย้อนกลับการปิดบัง PDPA ล่าสุดแล้ว', 'info');
+        }
+
+        function closePdpaEditor() {
+            pdpaEditingIndex = null;
+            pdpaHistoryStack = [];
+            pdpaDrawing = false;
+            const panel = document.getElementById('pdpa-editor-panel');
+            if (panel) panel.classList.add('hidden');
+        }
+
+        function removeUploadedImage(index) {
+            currentUploadedImages.splice(index, 1);
+            if (pdpaEditingIndex === index) {
+                closePdpaEditor();
+            } else if (pdpaEditingIndex !== null && pdpaEditingIndex > index) {
+                pdpaEditingIndex -= 1;
+            }
+            renderImagePreviews();
+        }
+
+        function highlightMissingSection(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('ring-2', 'ring-rose-500');
+            setTimeout(() => {
+                el.classList.remove('ring-2', 'ring-rose-500');
+            }, 3000);
+        }
+
+        function saveCase(e) {
+            if (e) e.preventDefault();
+
+            const editId = document.getElementById('edit-case-id').value;
+            const codeVal = document.getElementById('case-code').value.trim();
+            const dateVal = document.getElementById('case-date').value;
+            const patientTypeVal = getSelectedPatientType();
+            const selectedErrorRadio = document.querySelector('input[name="error-type"]:checked');
+            const errorTypeVal = getSelectedErrorType();
+            const drugCategoryVal = getSelectedDrugCategory();
+            const severityVal = getSelectedSeverity();
+            const detailsVal = document.getElementById('case-details').value.trim();
+            const causeVal = getSelectedRootCausesText();
+            const solutionVal = getFutureSolutionsText();
+
+            if (!codeVal) {
+                showToast('กรุณาระบุรหัสเคส (Case ID)', 'error');
+                document.getElementById('case-code').focus();
+                return;
+            }
+
+            if (!dateVal) {
+                showToast('กรุณาเลือกวันที่เกิดเหตุการณ์', 'error');
+                document.getElementById('case-date').focus();
+                return;
+            }
+
+            if (!patientTypeVal) {
+                showToast('กรุณาเลือกประเภทเคส (เคส OPD หรือ เคส IPD)', 'error');
+                highlightMissingSection('section-patient-type');
+                return;
+            }
+
+            if (!selectedErrorRadio) {
+                showToast('กรุณาเลือกชนิดของ ERROR', 'error');
+                highlightMissingSection('section-error-type');
+                return;
+            }
+
+            if (!drugCategoryVal) {
+                showToast('กรุณาเลือกชนิดของยา-วัสดุเวชภัณฑ์', 'error');
+                highlightMissingSection('section-drug-category');
+                return;
+            }
+
+            if (!severityVal) {
+                showToast('กรุณาเลือกระดับความรุนแรง NCC-MERP Index', 'error');
+                highlightMissingSection('section-severity');
+                return;
+            }
+
+            if (!detailsVal) {
+                showToast('กรุณากรอกรายละเอียดเหตุการณ์ที่เกิดขึ้น', 'error');
+                highlightMissingSection('section-details');
+                document.getElementById('case-details').focus();
+                return;
+            }
+
+            if (!causeVal) {
+                showToast('กรุณาเลือกสาเหตุของความคลาดเคลื่อนอย่างน้อย 1 ข้อ', 'error');
+                highlightMissingSection('section-root-cause');
+                return;
+            }
+
+            if (!solutionVal) {
+                showToast('กรุณาเลือกแนวทางแก้ไขในอนาคตอย่างน้อย 1 ข้อ', 'error');
+                highlightMissingSection('section-future-solution');
+                return;
+            }
+
+            if (currentUploadedImages.length > 0 && !document.getElementById('pdpa-confirm-checkbox')?.checked) {
+                showToast('กรุณายืนยันว่าได้ตรวจสอบและปิดบัง/เบลอข้อมูล PDPA บนรูปภาพแล้ว', 'error');
+                highlightMissingSection('section-pdpa-confirm');
+                return;
+            }
+            
+            const caseData = {
+                id: editId || 'case_' + Date.now(),
+                code: codeVal,
+                patientType: patientTypeVal,
+                date: dateVal,
+                severity: severityVal,
+                title: errorTypeVal,
+                drugCategory: drugCategoryVal,
+                details: detailsVal,
+                cause: causeVal,
+                solution: solutionVal,
+                images: [...currentUploadedImages]
+            };
+
+            if (editId) {
+                const idx = cases.findIndex(c => c.id === editId);
+                if (idx > -1) cases[idx] = caseData;
+                showToast('อัปเดตข้อมูลกรณีศึกษาเรียบร้อยแล้ว');
+            } else {
+                cases.unshift(caseData);
+                showToast('เผยแพร่กรณีศึกษาใหม่ไปยังหน้าบทเรียนเรียบร้อยแล้ว');
+            }
+
+            saveDataToStorage();
+            resetCaseForm();
+            renderAdminTables();
+            filterLessons();
+            
+            const banner = document.getElementById('case-published-banner');
+            banner.classList.remove('hidden');
+            banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            openPublishModal(caseData, Boolean(editId));
+        }
+
+        function openPublishModal(caseData, isUpdate = false) {
+            const modal = document.getElementById('publish-success-modal');
+            if (!modal) return;
+
+            document.getElementById('publish-modal-title').textContent = isUpdate
+                ? 'อัปเดตและเผยแพร่เรียบร้อยแล้ว'
+                : 'บันทึกและเผยแพร่เรียบร้อยแล้ว';
+            document.getElementById('publish-modal-subtitle').textContent = isUpdate
+                ? 'ข้อมูลกรณีศึกษาถูกแก้ไขและอัปเดตในหน้า "1. บทเรียนกรณีศึกษา" แล้ว'
+                : 'กรณีศึกษาถูกเพิ่มเข้าสู่หน้า "1. บทเรียนกรณีศึกษา" เรียบร้อยแล้ว';
+            document.getElementById('publish-modal-code').textContent = caseData.code || '-';
+            document.getElementById('publish-modal-patient-type').textContent = caseData.patientType || '-';
+            document.getElementById('publish-modal-error-type').textContent = caseData.title || '-';
+
+            modal.classList.remove('hidden');
+        }
+
+        function closePublishModal() {
+            const modal = document.getElementById('publish-success-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function goToLessonsFromPublishModal() {
+            closePublishModal();
+            switchTab('lessons');
+        }
+
+        function getTodayDateString() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function resetCaseForm() {
+            document.getElementById('case-form').reset();
+            document.getElementById('edit-case-id').value = '';
+            document.getElementById('form-case-title').textContent = 'ฟอร์มลงข้อมูลกรณีศึกษา (Case Study)';
+            document.getElementById('case-code').value = generateNextCaseCode();
+            document.getElementById('case-date').value = getTodayDateString();
+            setSelectedPatientType('');
+            setSelectedErrorType('');
+            setSelectedDrugCategory('');
+            setSelectedSeverity('');
+            renderRootCauseCheckboxes([]);
+            renderFutureSolutionCheckboxes([]);
+            currentUploadedImages = [];
+            closePdpaEditor();
+            const pdpaCheckbox = document.getElementById('pdpa-confirm-checkbox');
+            if (pdpaCheckbox) pdpaCheckbox.checked = false;
+            renderImagePreviews();
+        }
+
+        function editCase(id) {
+            const c = cases.find(item => item.id === id);
+            if (!c) return;
+
+            document.getElementById('case-published-banner').classList.add('hidden');
+            switchAdminSubTab('add-case');
+            document.getElementById('form-case-title').textContent = `แก้ไขกรณีศึกษา: ${c.code}`;
+            document.getElementById('edit-case-id').value = c.id;
+            document.getElementById('case-code').value = c.code;
+            document.getElementById('case-date').value = c.date;
+            setSelectedPatientType(c.patientType || 'เคส OPD');
+            setSelectedSeverity(c.severity);
+            setSelectedErrorType(c.title);
+            setSelectedDrugCategory(c.drugCategory || 'ยาทั่วไป');
+            document.getElementById('case-details').value = c.details;
+            setSelectedRootCauses(c.cause);
+            setFutureSolutions(c.solution);
+            
+            currentUploadedImages = c.images ? [...c.images] : [];
+            renderImagePreviews();
+        }
+
+        function deleteCase(id) {
+            const btn = document.getElementById(`del-case-btn-${id}`);
+            if (btn.dataset.confirm !== 'true') {
+                btn.dataset.confirm = 'true';
+                btn.textContent = 'ยืนยันลบ?';
+                btn.classList.remove('text-rose-600');
+                btn.classList.add('bg-rose-600', 'text-white', 'px-2', 'py-1', 'rounded');
+                setTimeout(() => {
+                    if (btn) {
+                        btn.dataset.confirm = 'false';
+                        btn.textContent = 'ลบ';
+                        btn.classList.add('text-rose-600');
+                        btn.classList.remove('bg-rose-600', 'text-white', 'px-2', 'py-1', 'rounded');
+                    }
+                }, 3000);
+                return;
+            }
+
+            cases = cases.filter(c => c.id !== id);
+            completionLogs = completionLogs.filter(l => l.caseId !== id);
+            saveDataToStorage();
+            renderAdminTables();
+            filterLessons();
+            showToast('ลบกรณีศึกษาเรียบร้อยแล้ว', 'info');
+        }
+
+        function addStaff(e) {
+            e.preventDefault();
+            const originalId = document.getElementById('editing-staff-original-id').value;
+            const id = document.getElementById('new-staff-id').value.trim();
+            const name = document.getElementById('new-staff-name').value.trim();
+            const role = document.getElementById('new-staff-role').value;
+            const group = document.getElementById('new-staff-group').value;
+
+            if (originalId) {
+                const isDuplicate = staffList.some(s => s.id.toLowerCase() === id.toLowerCase() && s.id !== originalId);
+                if (isDuplicate) {
+                    showToast('รหัสพนักงานนี้มีอยู่ในระบบแล้ว', 'error');
+                    return;
+                }
+
+                const idx = staffList.findIndex(s => s.id === originalId);
+                if (idx > -1) {
+                    staffList[idx] = { id, name, role, group };
+                }
+
+                if (originalId !== id) {
+                    completionLogs.forEach(log => {
+                        if (log.staffId === originalId) log.staffId = id;
+                    });
+                }
+
+                saveDataToStorage();
+                cancelEditStaff();
+                renderAdminTables();
+                showToast('อัปเดตข้อมูลบุคลากรเรียบร้อยแล้ว');
+                return;
+            }
+
+            if (staffList.some(s => s.id.toLowerCase() === id.toLowerCase())) {
+                showToast('รหัสพนักงานนี้มีอยู่ในระบบแล้ว', 'error');
+                return;
+            }
+
+            staffList.push({ id, name, role, group });
+            saveDataToStorage();
+            document.getElementById('new-staff-id').value = '';
+            document.getElementById('new-staff-name').value = '';
+            document.getElementById('new-staff-group').value = 'BOTH';
+            renderAdminTables();
+            showToast('เพิ่มรายชื่อบุคลากรสำเร็จ');
+        }
+
+        function startEditStaff(id) {
+            const staff = staffList.find(s => s.id === id);
+            if (!staff) return;
+
+            document.getElementById('editing-staff-original-id').value = staff.id;
+            document.getElementById('new-staff-id').value = staff.id;
+            document.getElementById('new-staff-name').value = staff.name;
+            document.getElementById('new-staff-role').value = staff.role;
+            document.getElementById('new-staff-group').value = staff.group || 'BOTH';
+
+            document.getElementById('staff-form-heading').innerHTML = `
+                <span class="bg-amber-600 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">✎</span>
+                <span>แก้ไขข้อมูลบุคลากร (${escapeHTML(staff.id)})</span>
+            `;
+            document.getElementById('staff-edit-indicator').classList.remove('hidden');
+
+            const submitBtn = document.getElementById('staff-submit-btn');
+            submitBtn.textContent = 'บันทึกการแก้ไข';
+            submitBtn.classList.remove('bg-teal-700', 'hover:bg-teal-800');
+            submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+
+            document.getElementById('staff-cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('new-staff-name').focus();
+        }
+
+        function cancelEditStaff() {
+            document.getElementById('editing-staff-original-id').value = '';
+            document.getElementById('new-staff-id').value = '';
+            document.getElementById('new-staff-name').value = '';
+            document.getElementById('new-staff-role').value = 'เภสัชกร';
+            document.getElementById('new-staff-group').value = 'BOTH';
+
+            document.getElementById('staff-form-heading').innerHTML = `
+                <span class="bg-teal-700 text-white w-5 h-5 rounded-full inline-flex items-center justify-center text-xs">+</span>
+                <span>เพิ่มบุคลากรใหม่</span>
+            `;
+            document.getElementById('staff-edit-indicator').classList.add('hidden');
+
+            const submitBtn = document.getElementById('staff-submit-btn');
+            submitBtn.textContent = '+ เพิ่มบุคลากร';
+            submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+            submitBtn.classList.add('bg-teal-700', 'hover:bg-teal-800');
+
+            document.getElementById('staff-cancel-edit-btn').classList.add('hidden');
+        }
+
+        function resetStaffFilters() {
+            const searchEl = document.getElementById('staff-search-input');
+            const roleEl = document.getElementById('staff-role-filter');
+            const groupEl = document.getElementById('staff-group-filter');
+            if (searchEl) searchEl.value = '';
+            if (roleEl) roleEl.value = 'ALL';
+            if (groupEl) groupEl.value = 'ALL';
+            renderAdminTables();
+        }
+
+        function deleteStaff(id) {
+            const btn = document.getElementById(`del-staff-btn-${id}`);
+            if (btn.dataset.confirm !== 'true') {
+                btn.dataset.confirm = 'true';
+                btn.textContent = 'ยืนยันลบ?';
+                btn.classList.remove('text-rose-600');
+                btn.classList.add('bg-rose-600', 'text-white', 'px-2', 'py-1', 'rounded');
+                setTimeout(() => {
+                    if (btn) {
+                        btn.dataset.confirm = 'false';
+                        btn.textContent = 'ลบ';
+                        btn.classList.add('text-rose-600');
+                        btn.classList.remove('bg-rose-600', 'text-white', 'px-2', 'py-1', 'rounded');
+                    }
+                }, 3000);
+                return;
+            }
+
+            if (document.getElementById('editing-staff-original-id').value === id) {
+                cancelEditStaff();
+            }
+
+            staffList = staffList.filter(s => s.id !== id);
+            saveDataToStorage();
+            renderAdminTables();
+            renderSummaryView();
+            showToast('ลบรายชื่อบุคลากรแล้ว', 'info');
+        }
+
+        function renderAdminTables() {
+            document.getElementById('admin-case-count').textContent = cases.length;
+            document.getElementById('admin-staff-count').textContent = staffList.length;
+            if (document.getElementById('staff-total-count-badge')) {
+                document.getElementById('staff-total-count-badge').textContent = staffList.length;
+            }
+
+            const casesTbody = document.getElementById('admin-cases-table');
+            casesTbody.innerHTML = '';
+            cases.forEach(c => {
+                const shortSev = SEVERITY_SHORT_LABELS[c.severity] || `ระดับ ${c.severity}`;
+                const drugCat = c.drugCategory || 'ยาทั่วไป';
+                const patientType = c.patientType || 'เคส OPD';
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-mono text-xs font-semibold text-teal-800">${escapeHTML(c.code)}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-amber-800 whitespace-nowrap">${escapeHTML(patientType)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${formatThaiDate(c.date)}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${escapeHTML(c.title)}</td>
+                    <td class="px-4 py-3 text-xs text-indigo-800 font-medium whitespace-nowrap">${escapeHTML(drugCat)}</td>
+                    <td class="px-4 py-3 text-center whitespace-nowrap">
+                        <span class="severity-badge-${escapeAttr(c.severity)} text-xs font-bold px-2 py-0.5 rounded">${escapeHTML(shortSev)}</span>
+                    </td>
+                    <td class="px-4 py-3 text-center text-xs text-slate-500">${c.images ? c.images.length : 0} รูป</td>
+                    <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="editCase('${escapeHTML(c.id)}')" class="text-teal-700 hover:underline text-xs font-medium">แก้ไข</button>
+                        <button id="del-case-btn-${escapeAttr(c.id)}" onclick="deleteCase('${escapeHTML(c.id)}')" class="text-rose-600 hover:underline text-xs font-medium transition-all">ลบ</button>
+                    </td>
+                `;
+                casesTbody.appendChild(tr);
+            });
+
+            const staffTbody = document.getElementById('admin-staff-table');
+            staffTbody.innerHTML = '';
+
+            const searchQuery = (document.getElementById('staff-search-input')?.value || '').trim().toLowerCase();
+            const roleFilter = document.getElementById('staff-role-filter')?.value || 'ALL';
+            const groupFilter = document.getElementById('staff-group-filter')?.value || 'ALL';
+
+            const filteredStaff = staffList.filter(s => {
+                const matchSearch = !searchQuery ||
+                    (s.id || '').toLowerCase().includes(searchQuery) ||
+                    (s.name || '').toLowerCase().includes(searchQuery);
+                const matchRole = roleFilter === 'ALL' || (s.role || '') === roleFilter;
+                const matchGroup = groupFilter === 'ALL' || (s.group || 'BOTH') === groupFilter;
+                return matchSearch && matchRole && matchGroup;
+            });
+
+            if (filteredStaff.length === 0) {
+                if (document.getElementById('staff-filtered-count')) {
+                    document.getElementById('staff-filtered-count').textContent = '0';
+                    document.getElementById('staff-total-count-badge').textContent = staffList.length;
+                }
+                staffTbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">ไม่พบรายชื่อบุคลากรที่ตรงกับเงื่อนไข</td></tr>`;
+                return;
+            }
+
+            if (document.getElementById('staff-filtered-count')) {
+                document.getElementById('staff-filtered-count').textContent = filteredStaff.length;
+                document.getElementById('staff-total-count-badge').textContent = staffList.length;
+            }
+
+            filteredStaff.forEach(s => {
+                const gKey = s.group || 'BOTH';
+                const gLabel = LEARNER_GROUP_LABELS[gKey];
+                const gClass = getGroupBadgeClass(gKey);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-mono text-xs text-slate-600">${escapeHTML(s.id)}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800">${escapeHTML(s.name)}</td>
+                    <td class="px-4 py-3 text-xs text-slate-500">${escapeHTML(s.role)}</td>
+                    <td class="px-4 py-3 whitespace-nowrap"><span class="${gClass} text-[11px] font-semibold px-2 py-0.5 rounded-full">${escapeHTML(gLabel)}</span></td>
+                    <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                        <button onclick="startEditStaff('${escapeHTML(s.id)}')" class="text-teal-700 hover:underline text-xs font-medium">แก้ไข</button>
+                        <button id="del-staff-btn-${escapeAttr(s.id)}" onclick="deleteStaff('${escapeHTML(s.id)}')" class="text-rose-600 hover:underline text-xs font-medium transition-all">ลบ</button>
+                    </td>
+                `;
+                staffTbody.appendChild(tr);
+            });
+        }
+
+        function formatThaiDate(dateStr) {
+            if (!dateStr) return '-';
+            const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+            if (isoMatch) {
+                const year = Number(isoMatch[1]);
+                const monthIdx = Number(isoMatch[2]) - 1;
+                const day = Number(isoMatch[3]);
+                if (monthIdx >= 0 && monthIdx < 12) {
+                    return `${day} ${months[monthIdx]} ${year + 543}`;
+                }
+            }
+            const d = new Date(dateStr);
+            if (isNaN(d)) return dateStr;
+            return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 543}`;
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key !== 'Escape') return;
+            const lightbox = document.getElementById('lightbox-modal');
+            const publishModal = document.getElementById('publish-success-modal');
+            const caseModal = document.getElementById('case-modal');
+
+            if (lightbox && !lightbox.classList.contains('hidden')) {
+                closeLightbox();
+            } else if (publishModal && !publishModal.classList.contains('hidden')) {
+                closePublishModal();
+            } else if (caseModal && !caseModal.classList.contains('hidden')) {
+                closeCaseModal();
+            }
+        });
+
+        function initApp() {
+            try {
+                const seenStaffIds = new Set();
+                staffList = (Array.isArray(staffList) ? staffList : defaultStaff).filter(s => {
+                    if (!s || !s.id || seenStaffIds.has(s.id)) return false;
+                    seenStaffIds.add(s.id);
+                    return true;
+                });
+
+                syncAdminAuthUI();
+                initPdpaCanvasEvents();
+                renderErrorTypeRadios();
+                renderRootCauseCheckboxes();
+                renderFutureSolutionCheckboxes();
+                resetCaseForm();
+                filterLessons();
+            } catch (err) {
+                console.error('Initialization error:', err);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
